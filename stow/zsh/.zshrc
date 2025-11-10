@@ -170,4 +170,3 @@ zstyle ':fzf-tab:*' switch-group ',' '.'
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-
