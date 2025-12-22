@@ -1,0 +1,17 @@
+[Unit]
+Description="Startup apps"
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash $HOME/.config/startup.sh
+User=igor
+Environment=HOME=/home/igor
+Environment=USER=igor
+Environment=LOGNAME=igor
+Environment=SHELL=/bin/bash
+
+# Dynamically set DISPLAY in the service
+Environment=DISPLAY=:0
+
+[Install]
+WantedBy=multi-user.target
