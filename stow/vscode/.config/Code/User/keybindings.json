@@ -159,5 +159,18 @@
     "key": "l",
     "command": "editor.action.scrollRightHover",
     "when": "editorHoverFocused"
-  }
+  },
+
+  // Panel / misc
+  { "key": "ctrl+t", "command": "workbench.action.togglePanel" },
+  { "key": "space z", "command": "workbench.action.toggleZenMode", "when": "editorTextFocus && vim.mode == 'Normal'" },
+
+  // Suggest widget navigation
+  { "key": "ctrl+k", "command": "selectPrevSuggestion",     "when": "suggestWidgetVisible" },
+  { "key": "ctrl+j", "command": "selectNextSuggestion",     "when": "suggestWidgetVisible" },
+  { "key": "ctrl+l", "command": "acceptSelectedSuggestion", "when": "suggestWidgetVisible" },
+
+  // Code Runner
+  { "key": "alt+meta+k", "command": "code-runner.runCustomCommand" },
+  { "key": "ctrl+alt+k", "command": "-code-runner.runCustomCommand" }
 ]
