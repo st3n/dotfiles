@@ -51,17 +51,18 @@ keymap.set("n", "<C-w><down>", "<C-w>-")
 keymap.set("n", "<leader>se", "<C-w>=", { desc = "Make splits equal size" })
 
 -- Diagnostik
-keymap.set("n", "<C-j>", function()
-  vim.diagnostics.goto_next()
-end, opts)
-
-keymap.set("n", "<leader>i", function()
-  require("igor.lsp").toggleInlayHints()
-end)
-
-keymap.set("n", "<leader>r", function()
-  require("igor.hsl").replaceHexWithHSL()
-end)
-
-
-
+-- keymap.set("n", "<C-j>", function()
+--   vim.diagnostics.goto_next()
+-- end, opts)
+--
+-- keymap.set("n", "<leader>i", function()
+--   require("plugins.lsp").toggleInlayHints()
+-- end)
+--
+-- keymap.set("n", "<leader>rt", function()
+--   require("plugins.refencer").ReferencerToggle()
+-- end)
+--
+-- keymap.set("n", "<leader>ru", function()
+--   require("plugins.refencer").ReferencerUpdate()
+-- end)

@@ -68,3 +68,7 @@ fh() {
     (fc -l 1 || history) | fzf +s --tac | sed -re 's/^\s*[0-9]+\s*//' | runcmd
 }
 
+cx() { cd "$@" && l; }
+f() { echo "$(fdfind  --type f | fzf)" | pbcopy }
+fv() { nvim "$(fdfind --type f | fzf)" }
+

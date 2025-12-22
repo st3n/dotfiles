@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 #dynamically perform different actions depending on the state
-fifp() {
+fdf() {
 fd --type file |
   fzf --prompt 'Files> ' \
       --header 'CTRL-T: Switch between Files/Directories' \
@@ -17,7 +17,7 @@ fd --type file |
 # 2. Switch between Ripgrep launcher mode (CTRL-R) and fzf filtering mode (CTRL-F)
 # 3. Open the file in Vim
 # 4. To restore the query string when switching between modes, we store the current query in /tmp/rg-fzf-{r,f} files and restore
-fifi() {
+rgf() {
    rm -f /tmp/rg-fzf-{r,f}
    RG_PREFIX="rg --column --line-number --no-heading --color=always --smart-case "
    INITIAL_QUERY="${*:-}"

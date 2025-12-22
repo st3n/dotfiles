@@ -2,6 +2,8 @@
 
 export PATH="$PATH:$HOME/bin:$HOME/.local/bin:/usr/local/bin:/opt/nvim-linux-x86_64/bin"
 export PATH=$HOME/.cargo/bin:$HOME/scripts/:$PATH
+export PATH="/opt/Qt/6.9.3/gcc_64/bin:$PATH"
+export Qt6_ROOT="/opt/Qt/6.9.3/gcc_64"
 export ARCHFLAGS="-arch $(uname -m)"
 
 setopt GLOB_DOTS
@@ -57,32 +59,6 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-zstyle ':omz:update' mode auto      # auto reminder
-zstyle ':omz:update' frequency 14 # in days
-
-HYPHEN_INSENSITIVE="true"
-DISABLE_AUTO_TITLE="true"
-ENABLE_CORRECTION="true"
-DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-plugins=(
-	#colorize
-	fzf
-	fzf-tab
-	forgit
-	zsh-z
-	z
-	zsh-autosuggestions
-	fast-syntax-highlighting
-	extract
-	cp
-	repo
-	timer
-)
-
-
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
 export LANG=en_US.UTF-8
 
 if [[ -n $SSH_CONNECTION ]]; then
@@ -92,24 +68,52 @@ else
 fi
 export PS_FORMAT='pid,ppid,user,pri,ni,vsz,rss,pcpu,pmem,tty,stat,args'
 
+zstyle ':omz:update' mode auto      # auto reminder
+zstyle ':omz:update' frequency 14 # in days
+
+HYPHEN_INSENSITIVE="true"
+DISABLE_AUTO_TITLE="true"
+ENABLE_CORRECTION="true"
+DISABLE_UNTRACKED_FILES_DIRTY="true"
+
+plugins=(
+	colorize
+	zsh-autosuggestions
+  aliases
+  alias-finder
+	fzf
+	fzf-tab
+	forgit
+	zsh-z
+	z
+	fast-syntax-highlighting
+	extract
+	cp
+	repo
+	timer
+)
+
 # fzf setup
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
 export FZF_BASE=$HOME/.fzf
 source $HOME/.config/fzf/fzf_setup.zsh
-source $HOME/.config/fzf/find_files.zsh
+#source $HOME/.config/fzf/find_files.zsh
 source $HOME/.config/fzf/find_in_files.zsh
 source $HOME/.config/fzf/fif.zsh
-#source $HOME/tools/udocker/udocker.sh
+source $HOME/.config/fzf/fzf_kill.zsh
 
 # zsh-autosuggestions
 export ZSH_AUTOSUGGEST_STRATEGY=(history completion match_prev_cmd)
-export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=100"
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=253"
+export ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+# export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#ff00ff,bg=cyan,bold,underline"
 
 # --------------------------------------------------------------------
 
 # Path to your oh-my-zsh instalation.
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="powerlevel10k/powerlevel10k"
-
 source $ZSH/oh-my-zsh.sh
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
@@ -123,8 +127,7 @@ if [ -f "$HOME/.bash_aliases" ] ; then
   source  "$HOME/.bash_aliases"
 fi
 
-# {{{1 Bindings
-
+#  Bindings
 bindkey -v
 # The time apse between <Esc> and changing to insert mode.
 export KEYTIMEOUT=1
@@ -133,12 +136,19 @@ bindkey -a e vi-forward-word-end
 bindkey -a w vi-backward-word
 bindkey -a E vi-forward-blank-word-end
 bindkey -a W vi-backward-blank-word
-bindkey -a ge vi-forward-word
+#bindkey -a ge vi-forward-word
 bindkey -a gw vi-backward-word-end
 bindkey -a gE vi-forward-blank-word
 
-bindkey  '^E' autosuggest-execute
-bindkey  '^ ' forward-word
+bindkey '^k' up-line-or-search
+bindkey '^j' down-line-or-search
+
+bindkey '^y' autosuggest-execute
+bindkey '^e' autosuggest-accept
+bindkey '^q' autosuggest-toggle
+bindkey '^n' forward-word
+
+bindkey \^U backward-kill-line
 
 # ---------------- fzf-tab -----------------------------------------------------
 # disabe sort when completing `git checkout`
@@ -158,15 +168,3 @@ zstyle ':fzf-tab:*' switch-group ',' '.'
 #    emulate ksh -c ". $script"
 #  fi
 #done
-
-# DISABLE_MAGIC_FUNCTIONS="true"
-# ZSH_CUSTOM=/path/to/new-custom-folder
-
-# - $ZSH_CUSTOM/aliases.zsh
-# - $ZSH_CUSTOM/macos.zsh
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
-
