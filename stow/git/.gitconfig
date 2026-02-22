@@ -1,6 +1,6 @@
 [user]
-	name = Igor Gala
-	email = igor.gala89@gmail.com
+	name = Ihor Hal
+	email = ihorhal@pro-esupplies.com
 [core]
     editor = nvim
     commentChar = ";"
@@ -78,8 +78,8 @@
    remotes = remote -v
    s = status -s
    sh = show --pretty=fuller
-    ; latest = "!f() { echo "Latest \"${1:-11}\" commits accross all branches:"; git log  --abbrev-commit --date=relative --branches --all --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset%n' -n ${1:-11};  } ; f"
-	; lg = "!lg() { git log -n ${1:-5} --abbrev-commit; } ; lg"
+   latest = "!f() { echo "Latest \"${1:-11}\" commits accross all branches:"; git log  --abbrev-commit --date=relative --branches --all --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset%n' -n ${1:-11};  } ; f"
+	 lg = "!lg() { git log -n ${1:-5} --abbrev-commit; } ; lg"
 	 qshow = show -q
 	 push-force = push --force-with-lease --force-if-includes
 	 push-upstream = !git push --set-upstream origin $(git symbolic-ref --short HEAD)
@@ -95,7 +95,7 @@
    cherry-pick-br = "!cherry_pick_br() { br=${1}; base_br=${2:-develop}; git cherry-pick $(git merge-base ${base_br} ${br})..${br}; } ; cherry_pick_br"
 
   # Rebase onto origin/${1:-develop} and test by push --dry-run
-    rebase-and-push = "!f() { tgt_branch=${1:-develop}; git pull origin || git branch --set-upstream-to=origin/$(git rev-parse --abbrev-ref HEAD) && git fetch origin && git rebase origin/${tgt_branch} && git branch --set-upstream-to=origin/$(git rev-parse --abbrev-ref HEAD) && git push -n --force-with-lease --force-if-includes && git push --force-with-lease --force-if-includes; }; f"
+    rebase-and-push = "!f() { tgt_branch=${1:-dev}; git pull origin || git branch --set-upstream-to=origin/$(git rev-parse --abbrev-ref HEAD) && git fetch origin && git rebase origin/${tgt_branch} && git branch --set-upstream-to=origin/$(git rev-parse --abbrev-ref HEAD) && git push -n --force-with-lease --force-if-includes && git push --force-with-lease --force-if-includes; }; f"
 
     tag-ui = "!f() {\
 							local today=${1:-$(date +%Y%m%d)}; \

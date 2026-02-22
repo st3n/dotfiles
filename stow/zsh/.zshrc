@@ -77,6 +77,9 @@ ENABLE_CORRECTION="true"
 DISABLE_UNTRACKED_FILES_DIRTY="true"
 
 plugins=(
+  sudo
+  vi-mode
+  rsync
 	colorize
 	zsh-autosuggestions
   aliases
@@ -84,8 +87,8 @@ plugins=(
 	fzf
 	fzf-tab
 	forgit
-	zsh-z
-	z
+#zsh-z
+  zoxide
 	fast-syntax-highlighting
 	extract
 	cp
@@ -168,3 +171,13 @@ zstyle ':fzf-tab:*' switch-group ',' '.'
 #    emulate ksh -c ". $script"
 #  fi
 #done
+
+function y() {
+	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+	command yazi "$@" --cwd-file="$tmp"
+	IFS= read -r -d '' cwd < "$tmp"
+	[ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd"
+	rm -f -- "$tmp"
+}
+
+eval "$(zoxide init zsh)"

@@ -53,4 +53,4 @@ alias lt="eza --tree --level=2 --long --icons --git"
 alias ltree="eza --tree --level=2  --icons --git"
 alias ll='eza -bghHlS'
 
-alias dut="du -h --max-depth=3 . 2>/dev/null | sort -h | tail -n 5"
+alias dut="du -h --max-depth=3 . 2>/dev/null | sort -h | tail -n 5"Z
