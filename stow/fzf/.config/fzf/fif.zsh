@@ -2,13 +2,13 @@
 
 #dynamically perform different actions depending on the state
 fdf() {
-fd --type file |
+$FZF_FD --type file |
   fzf --prompt 'Files> ' \
       --header 'CTRL-T: Switch between Files/Directories' \
       --bind 'ctrl-t:transform:[[ ! {fzf:prompt} =~ Files ]] &&
-              echo "change-prompt(Files> )+reload(fd --type file)" ||
-              echo "change-prompt(Directories> )+reload(fd --type directory)"' \
-      --preview '[[ {fzf:prompt} =~ Files ]] && bat --color=always {} || tree -C {}'
+              echo "change-prompt(Files> )+reload($FZF_FD --type file)" ||
+              echo "change-prompt(Directories> )+reload($FZF_FD --type directory)"' \
+      --preview "$FZF_PREVIEW_CMD"
 }
 
 # Two-phase filtering with Ripgrep and fzf
@@ -30,7 +30,7 @@ rgf() {
       --prompt '1. ripgrep> ' \
       --delimiter : \
       --header '╱ CTRL-R (ripgrep mode) ╱ CTRL-F (fzf mode) ╱' \
-      --preview 'bat --color=always {1} --highlight-line {2}' \
+      --preview '$FZF_BAT --color=always {1} --highlight-line {2}' \
       --preview-window 'up,60%,border-bottom,+{2}+3/3,~3' \
       --bind 'enter:become(nvim {1} +{2})'
  }

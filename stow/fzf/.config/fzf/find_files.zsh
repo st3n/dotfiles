@@ -1,27 +1,16 @@
 #!/usr/bin/env zsh
 
-# Ctrl-F (Find in Files)
-RG_PREFIX_2="rg --files --no-ignore --hidden --follow --glob '!.git/*'"
-
-INITIAL_QUERY_2="${1:-""}"
-
-#__ff() {
-#    fzf --ansi --phony --query "$INITIAL_QUERY_2" --bind "change:reload:$RG_PREFIX_2 {q} $PWD || true" | cut -d ':' -f1
-#}
-
-__ff() {
-    # Initial rg output is piped into fzf, and Ctrl-R binds to reload rg with the updated query
-    eval "$RG_PREFIX_2" | fzf --bind "ctrl-r:reload:$RG_PREFIX_2 || true" \
-        --ansi --query "$INITIAL_QUERY_2" --preview 'echo {}' | cut -d ':' -f1
-}
-
-
-find-files() {
-  LBUFFER="${LBUFFER}$(__ff)"
-  local ret=$?
+# Ctrl-P: fuzzy-find files recursively under the current directory (fd feeds
+# fzf) and insert the selection at the cursor, like Ctrl-F does for rg matches.
+# Bound in .zshrc (after `bindkey -v`) so it lands in the vi keymaps.
+fzf-find-files() {
+  local -a sel
+  sel=("${(@f)$(
+    $FZF_FD --type f --type l --hidden --follow \
+        --exclude .git --exclude node_modules --strip-cwd-prefix 2>/dev/null |
+      fzf --multi --prompt='Files> ' --preview-window='right:60%:wrap'
+  )}")
+  [[ -n $sel ]] && LBUFFER+="${(j: :)${(@q)sel}} "
   zle reset-prompt
-  return $ret
 }
-
-zle -N find-files
-bindkey '^P' find-files
+zle -N fzf-find-files

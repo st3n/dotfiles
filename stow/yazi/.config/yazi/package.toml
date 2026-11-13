@@ -54,9 +54,9 @@ rev = "0e56060"
 hash = "ab2e66065a94cca4886b303518e44bd8"
 
 [[plugin.deps]]
-use = "grappas/wl-clipboard"
-rev = "e9a38e4"
-hash = "6b8e5d6b09626facec713923d3ddb54b"
+use = "yazi-rs/plugins:toggle-pane"
+rev = "1962818"
+hash = "4c0260feb50ea2437380690ffc241da7"
 
 [[flavor.deps]]
 use = "yazi-rs/flavors:catppuccin-mocha"

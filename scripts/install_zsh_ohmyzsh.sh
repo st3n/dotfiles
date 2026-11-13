@@ -1,23 +1,27 @@
 #!/bin/bash
 
 # install_zsh_ohmyzsh.sh
-# Install Zsh and Oh My Zsh
+# Install Zsh and Oh My Zsh. Safe to re-run.
 
 set -euo pipefail
 
 echo "Installing Zsh and Oh My Zsh..."
 
-# Zsh is installed in packages, but confirm
 if ! command -v zsh &>/dev/null; then
   sudo apt install -y zsh
 fi
 
-# Install Oh My Zsh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" --unattended
+ZSH_PATH="$(command -v zsh)"
+
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+  RUNZSH=no CHSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" --unattended
+else
+  echo "Oh My Zsh already installed, skipping."
+fi
 
 # Set Zsh as default shell if not already
-if [ "$SHELL" != "/usr/bin/zsh" ]; then
-  chsh -s $(which zsh)
+if [ "$SHELL" != "$ZSH_PATH" ]; then
+  chsh -s "$ZSH_PATH"
 fi
 
 echo "Zsh and Oh My Zsh installed."

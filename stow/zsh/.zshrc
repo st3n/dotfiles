@@ -1,10 +1,15 @@
 #!/usr/bin/env zsh
 
-export PATH="$PATH:$HOME/bin:$HOME/.local/bin:/usr/local/bin:/opt/nvim-linux-x86_64/bin"
+export PATH="$PATH:$HOME/bin:$HOME/.local/bin:/usr/local/bin:/opt/nvim-linux-x86_64/bin:$HOME/balena/bin:/usr/local/go/bin"
 export PATH=$HOME/.cargo/bin:$HOME/scripts/:$PATH
 export PATH="/opt/Qt/6.9.3/gcc_64/bin:$PATH"
 export Qt6_ROOT="/opt/Qt/6.9.3/gcc_64"
 export ARCHFLAGS="-arch $(uname -m)"
+export AWS_PROFILE=admin
+export PAGER=
+
+# Machine-local secrets (API keys, tokens) — never tracked in git.
+[ -f "$HOME/.config/zsh/secrets.zsh" ] && source "$HOME/.config/zsh/secrets.zsh"
 
 setopt GLOB_DOTS
 # alow more sophisticated glob patterns
@@ -40,20 +45,29 @@ setopt HIST_IGNORE_SPACE         # Do not record an event starting with a space.
 setopt HIST_SAVE_NO_DUPS         # Do not write a dupicate event to the history file.
 setopt HIST_VERIFY               # Do not execute immediatey upon history expansion.
 setopt HIST_REDUCE_BLANKS
-# Keep 1000 ines of history within the shell
+# Keep history within the shell
 export HISTSIZE=10000
 export SAVEHIST=10000
-export HISTFIE="$HOME/.local/share/zsh/history"
+export HISTFILE="$HOME/.local/share/zsh/history"
+
+# Don't save (or offer in autosuggestions) commands longer than 50 chars —
+# keeps copy-pasted blobs out of history/completion noise.
+zshaddhistory() {
+  emulate -L zsh
+  local line=${1%%$'\n'}
+  (( ${#line} <= 50 ))
+}
 
 # +--------+
 
-# oad and initialize the completion system
+# Load and initialize the completion system, caching the dump once a day
+# instead of rebuilding it on every shell start (startup latency).
 autoload -Uz compinit
-compinit
-
-fpath(){
-	printf '$s\n' "${fpath[@]}"
-}
+if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+  compinit
+else
+  compinit -C
+fi
 
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
@@ -78,7 +92,6 @@ DISABLE_UNTRACKED_FILES_DIRTY="true"
 
 plugins=(
   sudo
-  vi-mode
   rsync
 	colorize
 	zsh-autosuggestions
@@ -87,21 +100,19 @@ plugins=(
 	fzf
 	fzf-tab
 	forgit
-#zsh-z
-  zoxide
 	fast-syntax-highlighting
 	extract
 	cp
 	repo
-	timer
+	herdr
 )
 
 # fzf setup
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
+# (the oh-my-zsh `fzf` plugin above already sources fzf's shell integration;
+# don't also source ~/.fzf.zsh or completion/key-bindings get loaded twice)
 export FZF_BASE=$HOME/.fzf
 source $HOME/.config/fzf/fzf_setup.zsh
-#source $HOME/.config/fzf/find_files.zsh
+source $HOME/.config/fzf/find_files.zsh
 source $HOME/.config/fzf/find_in_files.zsh
 source $HOME/.config/fzf/fif.zsh
 source $HOME/.config/fzf/fzf_kill.zsh
@@ -110,6 +121,9 @@ source $HOME/.config/fzf/fzf_kill.zsh
 export ZSH_AUTOSUGGEST_STRATEGY=(history completion match_prev_cmd)
 export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=253"
 export ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+# Mirrors the zshaddhistory length filter above, so suggestions never
+# surface a long pasted command even from completion/match_prev_cmd strategies.
+export ZSH_AUTOSUGGEST_HISTORY_IGNORE='?(#c51,)'
 # export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#ff00ff,bg=cyan,bold,underline"
 
 # --------------------------------------------------------------------
@@ -153,6 +167,22 @@ bindkey '^n' forward-word
 
 bindkey \^U backward-kill-line
 
+# Ctrl-G: lazygit in the current directory. Runs outside the command line, so
+# nothing lands in history, and the prompt is redrawn when lazygit exits.
+lazygit-widget() {
+  zle -I
+  lazygit </dev/tty
+  zle reset-prompt
+}
+zle -N lazygit-widget
+
+# Ctrl-P: fzf file finder (find_files.zsh). Bound in both vi keymaps.
+for _keymap in viins vicmd; do
+  bindkey -M $_keymap '^P' fzf-find-files
+  bindkey -M $_keymap '^G' lazygit-widget
+done
+unset _keymap
+
 # ---------------- fzf-tab -----------------------------------------------------
 # disabe sort when completing `git checkout`
 zstyle ':completion:*:git-checkout:*' sort false
@@ -162,6 +192,8 @@ zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 # preview directory's content with exa when competing cd
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
+# same for zoxide's z / zi (candidates come from the zoxide database)
+zstyle ':fzf-tab:complete:(z|zi):*' fzf-preview 'eza -1 -a --color=always --icons=never $word'
 # switch group using `,` and `.`
 zstyle ':fzf-tab:*' switch-group ',' '.'
 
@@ -181,3 +213,19 @@ function y() {
 }
 
 eval "$(zoxide init zsh)"
+
+# `z <Tab>` / `z foo <Tab>`: list the zoxide database (best frecency first)
+# through fzf-tab, instead of zoxide's default (plain dirs for the first
+# argument, interactive picker only after a second space). Falls back to
+# normal directory completion when zoxide has no match, so `z ./rel/path<Tab>`
+# still works.
+__zoxide_z_complete() {
+  [[ "${#words[@]}" -eq "${CURRENT}" ]] || return 0
+  local -a dirs
+  dirs=("${(@f)$(zoxide query --list --exclude "$PWD" -- "${(@)words[2,-1]}" 2>/dev/null)}")
+  if [[ -n "$dirs" ]]; then
+    compadd -U -V zoxide -f -- "${dirs[@]}"
+  else
+    _files -/
+  fi
+}

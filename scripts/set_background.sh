@@ -7,8 +7,13 @@ set -euo pipefail
 
 echo "Setting desktop background..."
 
-# Assume filename is 'christmas.png' in ~/Pictures; adjust if different
-DOTFILES_DIR="$HOME/configs/dotfiles"
+if ! command -v gsettings >/dev/null 2>&1; then
+  echo "gsettings not found (not a GNOME session?). Skipping background set."
+  exit 0
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 BACKGROUND_PATH="$DOTFILES_DIR/pictures/christmas.png"
 
 if [ ! -f "$BACKGROUND_PATH" ]; then

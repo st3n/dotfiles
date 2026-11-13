@@ -1,0 +1,121 @@
+onboarding = false
+# Herdr configuration — tmux-parity pass, built against the real schema from
+# `herdr --default-config` (v0.9.5), not guessed. Kept alongside tmux, which
+# remains installed and untouched as a fallback during the trial period.
+#
+# Hierarchy note (corrected from initial research): Workspace ~= tmux session,
+# Tab ~= tmux window, Pane ~= tmux pane. There is no separate fourth level —
+# the Herdr server itself is the single persistent daemon, analogous to the
+# tmux server.
+
+[theme]
+name = "catppuccin"
+# No built-in "frappe" flavor exists (only base "catppuccin" [mocha-like] and
+# "catppuccin-latte"). Exact Frappe palette is forced via overrides below so
+# the look matches the current Kitty Catppuccin-Frappe theme regardless.
+
+auto_switch = false
+[theme.custom]
+sidebar_bg    = "#232634"  # Frappe crust
+panel_bg      = "#303446"  # Frappe base
+active_row_bg = "#414559"  # Frappe surface0
+selection_bg  = "#51576d"  # Frappe surface1
+accent        = "#ca9ee6"  # Frappe mauve
+green         = "#a6d189"  # Frappe green
+blue          = "#8caaee"  # Frappe blue
+red           = "#e78284"  # Frappe red
+yellow        = "#e5c890"  # Frappe yellow
+
+[terminal]
+kitty_graphics = true
+# default_shell left unset: empty means $SHELL (already zsh), then /bin/sh.
+# new_cwd left unset: default "follow" already matches tmux's
+# `split-window -c "#{pane_current_path}"` behavior — no change needed.
+
+[keys]
+prefix = "ctrl+a"
+
+# --- Tabs (~= tmux windows) ---
+new_tab      = "prefix+c"              # matches tmux: bind c new-window
+previous_tab = ["prefix+p", "alt+p"]   # alt+p direct, matching tmux bind -n M-p
+next_tab     = ["prefix+n", "alt+n"]   # alt+n direct, matching tmux bind -n M-n
+rename_tab   = "prefix+comma"          # avoids clashing with resize_mode below; idiomatic tmux equivalent
+close_tab    = "prefix+shift+x"        # Herdr default, no tmux equivalent was customized
+
+# --- Workspaces (~= tmux sessions) ---
+workspace_picker = ["prefix+w", "prefix+ctrl+s"]  # tmux had: bind S choose-session / bind C-s choose-tree -Zs
+new_workspace     = "prefix+shift+n"
+rename_workspace  = "prefix+shift+w"
+close_workspace   = "prefix+shift+d"
+
+# --- Worktrees: new capability, no tmux equivalent ---
+new_worktree = "prefix+shift+g"
+
+# --- Panes ---
+# Herdr's split_vertical/split_horizontal defaults already sit on the same
+# physical keys the old tmux config used (v/| -> one orientation, -/s -> the
+# other). Aliased here to cover both legacy tmux keys per orientation.
+# VERIFY ON FIRST USE: confirm v/| produce left-right panes and -/s produce
+# top-bottom panes, matching the old tmux bindings; if inverted, swap the
+# two alias groups below.
+split_vertical   = ["prefix+v", "prefix+shift+backslash"]   # tmux: bind | / bind v -> split -h (side by side)
+split_horizontal = ["prefix+minus", "prefix+s"]        # tmux: bind - / bind s -> split -v (stacked)
+
+close_pane = ["prefix+x", "prefix+ctrl+c"]   # tmux: bind ^C kill-pane
+zoom       = ["prefix+z", "prefix+m"]         # tmux: bind m resize-pane -Z
+clear_pane = "prefix+shift+y"                 # tmux: bind Y send-keys "clear"
+
+# Direct (non-prefixed) smart pane navigation, replacing vim-tmux-navigator's
+# Ctrl+h/j/k/l. Prefix variants kept too so prefix+h/j/k/l still work.
+# NOT YET VERIFIED: whether Herdr auto-detects a focused vim/lazygit/fzf
+# process and passes Ctrl+j/k through instead of moving focus, the way the
+# old tmux config's is_vim/is_lg check did. Test live; if it doesn't
+# passthrough, this needs a small plugin using pane.process_info.
+focus_pane_left  = ["prefix+h", "ctrl+h"]
+focus_pane_down  = ["prefix+j", "ctrl+j"]
+focus_pane_up    = ["prefix+k", "ctrl+k"]
+focus_pane_right = ["prefix+l", "ctrl+l"]
+
+# Native repeatable resize mode replaces tmux's `bind -r H/J/K/L resize-pane`.
+# Enter with prefix+r, then use h/j/k/l (or arrows) repeatedly, exit with
+# esc/enter. Left at Herdr's default binding.
+# resize_mode = "prefix+r"
+
+detach = ["prefix+q", "prefix+ctrl+d"]   # tmux: bind ^D detach
+
+[keys.indexed]
+tabs = "alt"   # bare alt+1..9 switches tabs directly, matching tmux bind -n M-1..M-9
+
+[worktrees]
+directory = "~/worktrees"   # Herdr's own default is ~/.herdr/worktrees; adjust per project as needed
+
+[ui]
+tab_bar_position  = "top"       # matches current tmux `status-position top`
+accent            = "#ca9ee6"   # Frappe mauve, matches [theme.custom]
+status_indicators = "dots"
+
+[ui.toast]
+delivery = "system"   # OS-native desktop notifications for "agent needs input" — new capability vs. plain tmux
+
+[ui.toast.herdr]
+position = "bottom-right"
+
+[ui.sound]
+enabled = true
+# path/done_path/request_path intentionally left unset: no sound files supplied yet.
+# Add real file paths here later if you want audible agent-state alerts.
+
+[session]
+resume_agents_on_restore   = true
+startup_per_agent_delay_ms = 250   # slightly above the 100ms default to avoid a startup thundering herd across many parallel agent panes
+
+[experimental]
+pane_history = false   # kept OFF: pane output can include build secrets/tokens/SSH session output
+
+[advanced]
+# tmux currently sets history-limit to 1,000,000 LINES; Herdr's scrollback is
+# byte-based per pane. 50MB is a deliberate step up from the 10MB default to
+# get closer to that line-count's effective capacity, while being mindful
+# that this is PER PANE — with many simultaneous agent panes, memory use
+# scales accordingly. Tune down if memory pressure shows up in practice.
+scrollback_limit_bytes = 50000000

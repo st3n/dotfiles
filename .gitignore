@@ -1,5 +1,8 @@
 .DS_Store
 
+# Secrets / machine-local credentials must never be tracked here.
+**/secrets.zsh
+
 stow/tmux/.config/plugins/
 stow/nvim/.config/nvim/lazy-lock.json
 stow/nvim/.config/nvim/lazyvim.json

@@ -3,14 +3,16 @@
 # Main installation script
 # Run this as the user (not root) after cloning the dotfiles repo.
 # Assumes Ubuntu/Debian-based system with apt.
-# Adjust paths as needed; assumes dotfiles repo is cloned to ~/configs
+# The repo location is detected from this script's own path, so it works
+# wherever the repo was cloned (no hardcoded ~/configs/dotfiles assumption).
 
 set -euo pipefail
 
-DOTFILES_DIR="$HOME/configs/dotfiles"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export DOTFILES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 SCRIPTS_DIR="$DOTFILES_DIR/scripts"
 
-echo "Starting installation..."
+echo "Starting installation from $DOTFILES_DIR ..."
 
 # 1. Install base packages and utils
 bash "$SCRIPTS_DIR/install_packages.sh"
@@ -24,11 +26,11 @@ bash "$SCRIPTS_DIR/install_plugins.sh"
 # 4. Stow dotfiles
 bash "$SCRIPTS_DIR/stow_dotfiles.sh"
 
-# 5. Set desktop background
+# 5. Set desktop background (GNOME only; skips quietly elsewhere)
 bash "$SCRIPTS_DIR/set_background.sh"
 
-# 6. Setup GNOME extensions and settings
+# 6. Setup GNOME extensions and settings (GNOME only; skips quietly elsewhere)
 bash "$SCRIPTS_DIR/setup_gnome.sh"
 
-echo "Installation complete! Restart your terminal or run 'source ~/.zshrc'."
+echo "Installation complete! Restart your terminal or run 'exec zsh'."
 echo "For GNOME changes, log out and log back in if needed."

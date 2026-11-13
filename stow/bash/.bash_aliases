@@ -5,7 +5,7 @@ alias vi='nvim'
 alias zshconfig="vim ~/.zshrc"
 alias ohmyzsh="vim ~/.oh-my-zsh"
 
-alias lazy_nvimconfig="vim /home/igor/.local/share/nvim/lazy/LazyVim/"
+alias lazy_nvimconfig="vim $HOME/.local/share/nvim/lazy/LazyVim/"
 alias nvimconfig="vim ~/.config/nvim"
 alias tmuxconfig="vim ~/.config/tmux"
 
@@ -41,10 +41,6 @@ alias makectags='ctags -R --c++-kinds=+p --fields=+iaS --extras=+q /usr/include'
 alias fd='fdfind'
 alias bat='batcat' # if your system only has batcat
 
-alias makectags='ctags -R --c++-kinds=+p --fields=+iaS --extra=+q /usr/include'
-alias fd='fdfind'
-alias bat='batcat' # if your system only has batcat
-
 alias lsd='ls -l | grep "^d"'
 
 # Eza
@@ -53,4 +49,4 @@ alias lt="eza --tree --level=2 --long --icons --git"
 alias ltree="eza --tree --level=2  --icons --git"
 alias ll='eza -bghHlS'
 
-alias dut="du -h --max-depth=3 . 2>/dev/null | sort -h | tail -n 5"Z
+alias dut="du -h --max-depth=3 . 2>/dev/null | sort -h | tail -n 5"

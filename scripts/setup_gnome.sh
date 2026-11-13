@@ -8,7 +8,13 @@
 
 set -euo pipefail
 
-DOTFILES_DIR="$HOME/configs/dotfiles"
+if ! command -v gnome-shell >/dev/null 2>&1; then
+  echo "GNOME not detected. Skipping GNOME setup."
+  exit 0
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 
 echo "Setting up GNOME..."
 
@@ -31,8 +37,8 @@ EXTENSION_DIR="$HOME/.local/share/gnome-shell/extensions"
 mkdir -p "$EXTENSION_DIR"
 
 # If you have a tar.gz backup, extract
-if [ -f "$DOTFILES_DIR/stow/gnome/gnome-extensions.tar.gz" ]; then
-  tar -xzf "$DOTFILES_DIR/stow/gnome/gnome-extensions.tar.gz" -C "$EXTENSION_DIR"
+if [ -f "$DOTFILES_DIR/stow/gnome/extensions.tar.gz" ]; then
+  tar -xzf "$DOTFILES_DIR/stow/gnome/extensions.tar.gz" -C "$EXTENSION_DIR"
 fi
 
 # Install tiling-assistant if not present
