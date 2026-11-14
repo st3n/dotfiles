@@ -26,10 +26,13 @@ bash "$SCRIPTS_DIR/install_plugins.sh"
 # 4. Stow dotfiles
 bash "$SCRIPTS_DIR/stow_dotfiles.sh"
 
-# 5. Set desktop background (GNOME only; skips quietly elsewhere)
+# 5. Sync yazi + Neovim plugins, create the local secrets file
+bash "$SCRIPTS_DIR/post_install.sh"
+
+# 6. Set desktop background (GNOME only; skips quietly elsewhere)
 bash "$SCRIPTS_DIR/set_background.sh"
 
-# 6. Setup GNOME extensions and settings (GNOME only; skips quietly elsewhere)
+# 7. Setup GNOME extensions and settings (GNOME only; skips quietly elsewhere)
 bash "$SCRIPTS_DIR/setup_gnome.sh"
 
 echo "Installation complete! Restart your terminal or run 'exec zsh'."

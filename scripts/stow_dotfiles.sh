@@ -13,9 +13,10 @@ DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 STOW_DIR="$DOTFILES_DIR/stow"
 BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d%H%M%S)"
 
-# Packages to deploy on Linux. (skhd/yabai are macOS-only and intentionally
-# excluded here; terminator/vscode/gnome are optional extras you can add.)
-PACKAGES=(bash fzf git herdr kitty nvim ssh tmux vscode yazi zsh)
+# Packages to deploy on Linux. Left out on purpose: skhd/yabai (macOS only),
+# gnome/terminator (optional), ssh (stale, and would never overwrite the live
+# ~/.ssh/config).
+PACKAGES=(bash fzf git herdr kitty nvim tmux vscode yazi zsh)
 
 echo "Ensuring XDG base directories exist..."
 mkdir -p \
@@ -25,6 +26,11 @@ mkdir -p \
   "${XDG_STATE_HOME:-$HOME/.local/state}" \
   "$HOME/.local/share/zsh" \
   "$HOME/.local/bin"
+
+# Pre-create dirs that apps fill with runtime junk (sockets, logs, caches).
+# Otherwise stow "folds" them into one symlink to the repo and that junk lands
+# in the repo; with these present it links only the files inside.
+mkdir -p "$HOME/.config/herdr" "$HOME/.config/Code/User"
 
 echo "Stowing dotfiles from $STOW_DIR ..."
 

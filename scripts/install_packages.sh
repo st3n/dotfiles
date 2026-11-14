@@ -35,7 +35,10 @@ sudo apt install -y \
   libxmlsec1-dev \
   libffi-dev \
   liblzma-dev \
-  neovim \
+  tmux \
+  diffr \
+  xclip \
+  unzip \
   zoxide \
   bat \
   tree \
@@ -50,6 +53,30 @@ if [ ! -d "$HOME/.fzf" ]; then
   "$HOME/.fzf/install" --all --no-update-rc
 else
   echo "fzf already present at ~/.fzf, skipping clone."
+fi
+
+# Neovim: apt ships 0.9, too old for LazyVim (needs 0.11+). Use the release
+# tarball in /opt, which is where .zshrc expects it on PATH.
+if [ ! -x /opt/nvim-linux-x86_64/bin/nvim ]; then
+  if [ "$(uname -m)" = "x86_64" ]; then
+    echo "Installing Neovim to /opt/nvim-linux-x86_64 ..."
+    NVIM_TMP="$(mktemp -d)"
+    curl -fsSL https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz -o "$NVIM_TMP/nvim.tar.gz"
+    sudo tar -xzf "$NVIM_TMP/nvim.tar.gz" -C /opt
+    rm -rf "$NVIM_TMP"
+  else
+    echo "Neovim: unsupported arch $(uname -m); install 0.11+ manually."
+  fi
+else
+  echo "Neovim already installed, skipping."
+fi
+
+# yazi and glow (no apt package on Ubuntu 24.04): snap, as on the main machine
+if command -v snap >/dev/null 2>&1; then
+  command -v yazi >/dev/null 2>&1 || sudo snap install yazi --classic
+  command -v glow >/dev/null 2>&1 || sudo snap install glow
+else
+  echo "snap not found: install yazi and glow manually."
 fi
 
 # lazygit (Ctrl-G in zsh) is not in Ubuntu's apt repos: install the release binary
