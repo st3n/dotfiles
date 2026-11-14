@@ -20,7 +20,6 @@ clone_if_missing() {
   fi
 }
 
-clone_if_missing "$ZSH_CUSTOM/plugins/zsh-z" https://github.com/agkozak/zsh-z.git
 clone_if_missing "$ZSH_CUSTOM/plugins/zsh-autosuggestions" https://github.com/zsh-users/zsh-autosuggestions.git
 clone_if_missing "$ZSH_CUSTOM/themes/powerlevel10k" https://github.com/romkatv/powerlevel10k.git
 clone_if_missing "$ZSH_CUSTOM/plugins/fzf-tab" https://github.com/Aloxaf/fzf-tab.git

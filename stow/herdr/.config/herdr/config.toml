@@ -71,10 +71,15 @@ clear_pane = "prefix+shift+y"                 # tmux: bind Y send-keys "clear"
 # process and passes Ctrl+j/k through instead of moving focus, the way the
 # old tmux config's is_vim/is_lg check did. Test live; if it doesn't
 # passthrough, this needs a small plugin using pane.process_info.
-focus_pane_left  = ["prefix+h", "ctrl+h"]
-focus_pane_down  = ["prefix+j", "ctrl+j"]
-focus_pane_up    = ["prefix+k", "ctrl+k"]
-focus_pane_right = ["prefix+l", "ctrl+l"]
+# Prefix-only on purpose: herdr captures direct ctrl+h/j/k/l before any pane
+# sees them (no per-app passthrough), which breaks nvim splits, neo-tree,
+# blink.cmp (<C-j>/<C-k>/<C-l>) and fzf. ctrl+a then h/j/k/l moves between panes.
+focus_pane_left  = "prefix+h"
+focus_pane_down  = "prefix+j"
+focus_pane_up    = "prefix+k"
+focus_pane_right = "prefix+l"
+# Left sidebar (spaces + agents): alt+b directly, or ctrl+a then b.
+toggle_sidebar = ["prefix+b", "alt+b"]
 
 # Native repeatable resize mode replaces tmux's `bind -r H/J/K/L resize-pane`.
 # Enter with prefix+r, then use h/j/k/l (or arrows) repeatedly, exit with

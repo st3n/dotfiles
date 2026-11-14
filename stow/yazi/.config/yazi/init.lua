@@ -131,8 +131,8 @@ require("zoxide"):setup({
 })
 
 require("full-border"):setup({
-	-- Available values: ui.Border.PLAIN, ui.Border.ROUNDED
-	type = ui.Border.ROUNDED,
+	-- "rounded" or "plain" (replaces the deprecated `type` option)
+	set = "rounded",
 })
 
 require("git"):setup({

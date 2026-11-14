@@ -6,6 +6,7 @@ export PATH="/opt/Qt/6.9.3/gcc_64/bin:$PATH"
 export Qt6_ROOT="/opt/Qt/6.9.3/gcc_64"
 export ARCHFLAGS="-arch $(uname -m)"
 export AWS_PROFILE=admin
+export AWS_REGION=eu-central-1
 export PAGER=
 
 # Machine-local secrets (API keys, tokens) — never tracked in git.
@@ -192,8 +193,6 @@ zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 # preview directory's content with exa when competing cd
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
-# same for zoxide's z / zi (candidates come from the zoxide database)
-zstyle ':fzf-tab:complete:(z|zi):*' fzf-preview 'eza -1 -a --color=always --icons=never $word'
 # switch group using `,` and `.`
 zstyle ':fzf-tab:*' switch-group ',' '.'
 
@@ -214,18 +213,29 @@ function y() {
 
 eval "$(zoxide init zsh)"
 
-# `z <Tab>` / `z foo <Tab>`: list the zoxide database (best frecency first)
-# through fzf-tab, instead of zoxide's default (plain dirs for the first
-# argument, interactive picker only after a second space). Falls back to
-# normal directory completion when zoxide has no match, so `z ./rel/path<Tab>`
-# still works.
-__zoxide_z_complete() {
-  [[ "${#words[@]}" -eq "${CURRENT}" ]] || return 0
-  local -a dirs
-  dirs=("${(@f)$(zoxide query --list --exclude "$PWD" -- "${(@)words[2,-1]}" 2>/dev/null)}")
-  if [[ -n "$dirs" ]]; then
-    compadd -U -V zoxide -f -- "${dirs[@]}"
+# Tab on a line that starts with `z` / `zi`: browse the whole zoxide database
+# (best frecency first) in fzf, pre-filtered by whatever follows `z `, then cd.
+# A dedicated widget, because bare `z<Tab>` is command-name completion and never
+# reaches zoxide's argument completer. Any other line gets the normal Tab.
+_zoxide_orig_tab=${${(z)"$(bindkey -M viins '^I')"}[2]}
+_zoxide_tab() {
+  if [[ $BUFFER == (z|zi)(|\ *) ]]; then
+    local query="" sel
+    [[ $BUFFER == *\ * ]] && query=${BUFFER#* }
+    sel=$(zoxide query --list --exclude "$PWD" 2>/dev/null |
+      fzf --no-multi --tiebreak=index --prompt='z> ' --query="$query" \
+          --preview 'eza -1 -a --color=always --icons=never {}' \
+          --preview-window='right:50%:wrap')
+    if [[ -n $sel ]]; then
+      BUFFER="z ${(q)sel}"
+      CURSOR=$#BUFFER
+      zle accept-line
+    else
+      zle reset-prompt
+    fi
   else
-    _files -/
+    zle ${_zoxide_orig_tab:-expand-or-complete}
   fi
 }
+zle -N _zoxide_tab
+bindkey -M viins '^I' _zoxide_tab

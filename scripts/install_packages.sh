@@ -36,6 +36,10 @@ sudo apt install -y \
   libffi-dev \
   liblzma-dev \
   neovim \
+  zoxide \
+  bat \
+  tree \
+  file \
   gnome-tweaks \
   gnome-shell-extension-manager
 
@@ -46,6 +50,29 @@ if [ ! -d "$HOME/.fzf" ]; then
   "$HOME/.fzf/install" --all --no-update-rc
 else
   echo "fzf already present at ~/.fzf, skipping clone."
+fi
+
+# lazygit (Ctrl-G in zsh) is not in Ubuntu's apt repos: install the release binary
+if ! command -v lazygit >/dev/null 2>&1; then
+  case "$(uname -m)" in
+    x86_64) LG_ARCH=x86_64 ;;
+    aarch64) LG_ARCH=arm64 ;;
+    *) LG_ARCH="" ;;
+  esac
+  if [ -n "$LG_ARCH" ]; then
+    echo "Installing lazygit..."
+    LG_TMP="$(mktemp -d)"
+    LG_VERSION="$(curl -fsSL https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep -Po '"tag_name": *"v\K[^"]*')"
+    curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v${LG_VERSION}/lazygit_${LG_VERSION}_Linux_${LG_ARCH}.tar.gz" -o "$LG_TMP/lazygit.tar.gz"
+    tar -xzf "$LG_TMP/lazygit.tar.gz" -C "$LG_TMP" lazygit
+    mkdir -p "$HOME/.local/bin"
+    install "$LG_TMP/lazygit" "$HOME/.local/bin/lazygit"
+    rm -rf "$LG_TMP"
+  else
+    echo "lazygit: unsupported arch $(uname -m), install it manually."
+  fi
+else
+  echo "lazygit already installed, skipping."
 fi
 
 # Install herdr (terminal workspace manager for AI coding agents: herdr.dev)
