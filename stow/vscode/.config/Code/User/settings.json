@@ -1,4 +1,11 @@
 {
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/build": true,
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/*/**": true
+},
   "workbench.editor.tabCloseButton": "left",
   "workbench.fontAliasing": "antialiased",
   "workbench.list.smoothScrolling": true,
@@ -33,7 +40,7 @@
   "workbench.editor.limit.enabled": true,
   "workbench.editor.limit.perEditorGroup": true,
   "workbench.editor.limit.value": 5,
-  "extensions.autoUpdate": "onlyEnabledExtensions",
+  "extensions.autoUpdate": "on",
   "extensions.ignoreRecommendations": true,
   "files.eol": "\n",
   "files.insertFinalNewline": true,
@@ -51,6 +58,7 @@
   "debug.onTaskErrors": "debugAnyway",
   "diffEditor.ignoreTrimWhitespace": false,
   "search.exclude": {
+    "**/build": true,
     "**/.git": true,
     "**/.github": true,
     "**/.nuxt": true,
@@ -335,4 +343,43 @@
   "hexeditor.defaultEndianness": "little",
   "hexeditor.inspectorType": "aside",
   "mdb.mcp.server": "prompt",
+  "loggedInUsers": [
+    {
+      "host": "https://github.com/enterprises/gth",
+      "login": "ihorhal_GHT"
+    }
+  ],
+  "chat.tools.terminal.autoApprove": {
+    "/^git submodule status$/": true,
+    "git -C meta-gcs": true,
+    "git -C /home/ihorhol/nasa/gsc/secure-os-yocto/meta-gcs": true,
+    "git -C usf-home/meta-nasa-security": true,
+    "command": true,
+    "/^git -C usf-home/meta-initrd rev-parse --short HEAD$/": true,
+    "/^kas --help$/": true,
+    "/^kas dump --skip setup_dir --skip setup_home --skip make_non_interactive --skip init_setup_repos --skip repo_setup_loop --skip finish_setup_repos --skip repos_checkout --skip repos_apply_patches --skip setup_environ --skip write_bbconfig kas/project/ground-station/node-digital\\.yml$/": true,
+    "kas": true,
+    "bitbake": true,
+    "/^source openembedded-core/oe-init-build-env /home/ihorhol/\\.copilot/session-state/fac34a76-ffde-4862-80d0-c8925ba12b1f/files/gcs-check$/": true,
+    "/^tar tzf /home/ihorhol/nasa/gcs-old/dl/keys\\.tar\\.gz$/": true,
+    "/^sha256sum /home/ihorhol/nasa/gcs-old/dl/keys\\.tar\\.gz$/": true,
+    "/^go version$/": true,
+    "/^nproc$/": true,
+    "/^free -g$/": true,
+    "/^git reset HEAD recipes-blackbox$/": true,
+    "/^git clean -f$/": true,
+    "/^go mod vendor$/": true,
+    "/^xargs wc -l$/": true,
+    "/^tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf /tmp/bootstrap-vendor\\.tar vendor$/": true,
+    "/^gzip -n -9 -c /tmp/bootstrap-vendor\\.tar$/": true,
+    "/^mkdir -p recipes-devtools/bootstrap/files$/": true,
+    "/^cp /tmp/bootstrap-vendor\\.tar\\.gz recipes-devtools/bootstrap/files/$/": true,
+    "/^cp /home/ihorhol/nasa/secure-os-yocto/meta-gcs/initramfs-bootstrap/vendor/modules\\.txt recipes-devtools/bootstrap/files/bootstrap-vendor-modules\\.txt$/": true,
+    "git add": true,
+    "/^rm dynamic-layers/intel/recipes-core/images/include/initramfs-main-intel\\.inc$/": true,
+    "/^git checkout -q -B wrynose origin/wrynose$/": true,
+    "/^source openembedded-core/oe-init-build-env /tmp/usf-scratch$/": true
+  },
+  "claudeCode.preferredLocation": "panel",
+  "diffEditor.renderSideBySide": false,
 }

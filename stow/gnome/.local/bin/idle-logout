@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Log out of the GNOME session after N minutes of inactivity (default 31).
+LIMIT_MS=$(( ${1:-31} * 60 * 1000 ))
+while sleep 30; do
+  idle=$(gdbus call --session --dest org.gnome.Mutter.IdleMonitor \
+    --object-path /org/gnome/Mutter/IdleMonitor/Core \
+    --method org.gnome.Mutter.IdleMonitor.GetIdletime 2>/dev/null | grep -o '[0-9]\+')
+  [ -n "$idle" ] && [ "$idle" -ge "$LIMIT_MS" ] && gnome-session-quit --logout --no-prompt
+done

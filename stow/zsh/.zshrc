@@ -195,6 +195,9 @@ zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
 # switch group using `,` and `.`
 zstyle ':fzf-tab:*' switch-group ',' '.'
+# NOTE: fzf-tab prefers GNU `gdd` over `dd`. Ubuntu's default `dd` is uutils, which blocks
+# on `iflag=nonblock < /dev/tty` until Enter (empty popup after Tab). ~/.local/bin/gdd ->
+# /usr/bin/gnudd fixes it. Recreate that symlink on a new machine.
 
 #SCRIPTS_DIR="$HOME/scripts/init"
 #for script in "$SCRIPTS_DIR"/*.sh ~/.config/fzf/*.bash; do
@@ -239,3 +242,32 @@ _zoxide_tab() {
 }
 zle -N _zoxide_tab
 bindkey -M viins '^I' _zoxide_tab
+
+# >>> conda initialize >>>
+# !! Contents within this block are managed by 'conda init' !!
+__conda_setup="$('/home/ihorhol/miniforge3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
+if [ $? -eq 0 ]; then
+    eval "$__conda_setup"
+else
+    if [ -f "/home/ihorhol/miniforge3/etc/profile.d/conda.sh" ]; then
+        . "/home/ihorhol/miniforge3/etc/profile.d/conda.sh"
+    else
+        export PATH="/home/ihorhol/miniforge3/bin:$PATH"
+    fi
+fi
+unset __conda_setup
+# <<< conda initialize <<<
+
+
+# >>> mamba initialize >>>
+# !! Contents within this block are managed by 'mamba shell init' !!
+export MAMBA_EXE='/home/ihorhol/miniforge3/bin/mamba';
+export MAMBA_ROOT_PREFIX='/home/ihorhol/miniforge3';
+__mamba_setup="$("$MAMBA_EXE" shell hook --shell zsh --root-prefix "$MAMBA_ROOT_PREFIX" 2> /dev/null)"
+if [ $? -eq 0 ]; then
+    eval "$__mamba_setup"
+else
+    alias mamba="$MAMBA_EXE"  # Fallback on help from mamba activate
+fi
+unset __mamba_setup
+# <<< mamba initialize <<<

@@ -1,0 +1,11 @@
+[Unit]
+Description=Log out after 31 minutes of inactivity
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/idle-logout 31
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target
