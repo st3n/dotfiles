@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""kbmap - draw the Charybdis Mini (3x6) VIA layout in the terminal.
+
+  kbmap           all layers        kbmap 1       one layer (0-3)
+  kbmap -f FILE   other VIA json    kbmap -n      no colors   (pipe: kbmap | less -R)
+
+Default file: ~/.config/charybdis/layout.json
+"""
+import json, os, re, sys
+
+args = sys.argv[1:]
+path = os.path.expanduser('~/.config/charybdis/layout.json')
+color = sys.stdout.isatty() or '-c' in args
+only = None
+i = 0
+while i < len(args):
+    a = args[i]
+    if a == '-f': path = os.path.expanduser(args[i + 1]); i += 1
+    elif a == '-n': color = False
+    elif a.isdigit(): only = int(a)
+    elif a in ('-h', '--help'): print(__doc__); sys.exit()
+    i += 1
+data = json.load(open(path))
+layers, macros = data['layers'], data.get('macros', [])
+
+RGB = dict(mauve='203;166;247', green='166;227;161', blue='137;180;250', peach='250;179;135', red='243;139;168',
+           yellow='249;226;175', teal='148;226;213', sub='166;173;200', dim='88;91;112', text='205;214;244')
+def paint(s, c, bold=False):
+    if not color: return s
+    return f"\x1b[{'1;' if bold else ''}38;2;{RGB[c]}m{s}\x1b[0m"
+
+NAMES = {'KC_NO': '', 'KC_TRNS': '▽', 'KC_BSPC': 'Bksp', 'KC_SPC': 'Space', 'KC_ENT': 'Enter', 'KC_TAB': 'Tab', 'KC_ESC': 'Esc',
+         'KC_DEL': 'Del', 'KC_LGUI': 'Super', 'KC_RGUI': 'Super', 'KC_LCTL': 'Ctrl', 'KC_RCTL': 'Ctrl', 'KC_LSFT': 'Shift',
+         'KC_RSFT': 'Shift', 'KC_LALT': 'Alt', 'KC_RALT': 'AltGr', 'KC_SCLN': ';', 'KC_COMM': ',', 'KC_DOT': '.', 'KC_SLSH': '/',
+         'KC_QUOT': "'", 'KC_GRV': '`', 'KC_MINS': '-', 'KC_EQL': '=', 'KC_BSLS': '\\', 'KC_LBRC': '[', 'KC_RBRC': ']',
+         'KC_LEFT': '←', 'KC_RGHT': '→', 'KC_UP': '↑', 'KC_DOWN': '↓', 'KC_HOME': 'Home', 'KC_END': 'End', 'KC_PGUP': 'PgUp',
+         'KC_PGDN': 'PgDn', 'KC_VOLU': 'Vol+', 'KC_VOLD': 'Vol-', 'KC_MUTE': 'Mute', 'KC_MPLY': 'Play', 'KC_MNXT': 'Next',
+         'KC_MPRV': 'Prev', 'KC_MFFD': 'FFwd', 'KC_MRWD': 'Rwnd', 'KC_BRIU': 'Brgt+', 'KC_BRID': 'Brgt-', 'KC_MS_BTN1': 'Click',
+         'KC_MS_BTN2': 'RClick', 'KC_MS_BTN3': 'MClick', 'RGB_TOG': 'RGB', 'RESET': 'RESET', 'QK_CLEAR_EEPROM': 'WIPE',
+         'KC_PSCR': 'PrtSc', 'KC_CAPS': 'Caps'}
+CUSTOM = {0: 'DPI+', 1: 'DPI-', 2: 'Snp DPI', 4: 'Sniper', 6: 'Scroll'}
+MOD = {'MOD_LCTL': 'Ctl', 'MOD_LALT': 'Alt', 'MOD_LSFT': 'Sft', 'MOD_LGUI': 'Sup', 'MOD_RCTL': 'Ctl', 'MOD_RALT': 'Alt'}
+
+def short(k):  # (label, color)
+    if k in NAMES:
+        l = NAMES[k]
+        c = 'dim' if k in ('KC_NO', 'KC_TRNS') else 'mauve' if 'GUI' in k else 'blue' if re.search(r'CTL|SFT|ALT', k) \
+            else 'red' if k in ('RESET', 'QK_CLEAR_EEPROM') else 'yellow' if 'BTN' in k else 'sub' if re.search(r'VOL|MUTE|MPLY|MNXT|MPRV|MFFD|MRWD|BRI', k) else 'text'
+        return l, c
+    m = re.fullmatch(r'MT\((\w+),(\w+)\)', k)
+    if m: return f"{short(m[2])[0]}/{MOD.get(m[1], m[1])}", 'blue'
+    m = re.fullmatch(r'LT\((\d),(\w+)\)', k)
+    if m: return f"{short(m[2])[0]}|L{m[1]}", 'green'
+    m = re.fullmatch(r'MO\((\d)\)', k)
+    if m: return f"L{m[1]}", 'green'
+    m = re.fullmatch(r'CUSTOM\((\d+)\)', k)
+    if m: return CUSTOM.get(int(m[1]), f'C{m[1]}'), 'peach'
+    m = re.fullmatch(r'MACRO\((\d+)\)', k)
+    if m: return f"M{m[1]}", 'peach'
+    m = re.fullmatch(r'KC_F(\d+)', k)
+    if m: return f"F{m[1]}", 'teal'
+    m = re.fullmatch(r'KC_(\w)', k)
+    if m: return m[1], 'text'
+    return k.replace('KC_', ''), 'text'
+
+W = 8
+def cell(k):
+    l, c = short(k)
+    l = l[:W]
+    pad = W - len(l); left = pad // 2
+    return paint(' ' * left + l + ' ' * (pad - left), c, bold=c in ('mauve', 'green'))
+
+def row(idx, right=False):  # idx: list of 6 key indexes, outer->inner
+    return idx[::-1] if right else idx
+
+def draw(n):
+    L = layers[n]
+    title = {0: 'BASE', 1: 'NUMBERS / SYMBOLS  (hold left-thumb L1)', 2: 'NAV / MEDIA / MACROS  (hold right-thumb L2)',
+             3: 'MOUSE + F-KEYS  (hold Z or /)'}.get(n, '')
+    print(paint(f'━━ Layer {n} ', 'mauve', True) + paint(title, 'sub'))
+    bar = paint('│', 'dim')
+    for r in range(3):
+        a = [cell(L[r * 6 + c]) for c in range(6)]
+        b = [cell(L[24 + r * 6 + c]) for c in range(5, -1, -1)]
+        print('  ' + bar.join(a) + '    ' + bar.join(b))
+    # thumbs: left slots 19,21,22 / right 43,45 (positions used in any layer)
+    lt = [i for i in (19, 21, 22)]; rt = [i for i in (43, 45)]
+    pad = ' ' * ((W + 1) * 3)
+    print('  ' + pad + bar.join(cell(L[i]) for i in lt) + '    ' + bar.join(cell(L[i]) for i in rt))
+    print()
+
+for n in ([only] if only is not None else range(len(layers))):
+    draw(n)
+legend = [('Super', 'mauve'), ('layer key', 'green'), ('mods', 'blue'), ('macro / pointer', 'peach'), ('F-keys', 'teal'),
+          ('mouse', 'yellow'), ('RESET', 'red'), ('▽ passes through to the layer below', 'dim')]
+print('  ' + '  '.join(paint(t, c) for t, c in legend))
+names = [(i, m) for i, m in enumerate(macros) if m]
+if names and (only in (None, 2)):
+    print('  ' + paint('macros: ', 'sub') + '  '.join(f'M{i}={m}' for i, m in names))
