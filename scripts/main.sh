@@ -32,11 +32,12 @@ bash "$SCRIPTS_DIR/stow_dotfiles.sh"
 # 5. Sync yazi + Neovim plugins, create the local secrets file
 bash "$SCRIPTS_DIR/post_install.sh"
 
-# 6. Set desktop background (GNOME only; skips quietly elsewhere)
-bash "$SCRIPTS_DIR/set_background.sh"
+# 6. GTK dark theme + Papirus icons for the Hyprland session (needs a user session bus; non-fatal)
+bash "$SCRIPTS_DIR/setup_hyprland_theme.sh" || echo "Skipped Hyprland GTK theme (no session bus); re-run scripts/setup_hyprland_theme.sh after logging in."
 
-# 7. Setup GNOME extensions and settings (GNOME only; skips quietly elsewhere)
-bash "$SCRIPTS_DIR/setup_gnome.sh"
+# 7-8. GNOME-only extras. Non-fatal: a failed extension download must not abort the install.
+bash "$SCRIPTS_DIR/set_background.sh" || echo "Skipped: set_background.sh failed"
+bash "$SCRIPTS_DIR/setup_gnome.sh" || echo "Skipped: setup_gnome.sh failed (GNOME only)"
 
 echo "Installation complete! Restart your terminal or run 'exec zsh'."
 echo "For GNOME changes, log out and log back in if needed."
