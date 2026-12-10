@@ -1,0 +1,72 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "margin-top": 8,
+  "margin-left": 10,
+  "margin-right": 10,
+  "spacing": 6,
+  "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/submap", "hyprland/window"],
+  "modules-center": ["clock"],
+  "modules-right": ["tray", "cpu", "memory", "temperature", "pulseaudio", "bluetooth", "network", "battery", "custom/notification", "custom/power"],
+
+  "custom/launcher": { "format": "", "tooltip": false, "on-click": "~/.local/bin/fzf-popup launcher" },
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "format-icons": { "active": "", "default": "", "empty": "", "special": "" },
+    "persistent-workspaces": { "*": 5 },
+    "on-scroll-up": "hyprctl dispatch workspace e-1",
+    "on-scroll-down": "hyprctl dispatch workspace e+1"
+  },
+  "hyprland/submap": { "format": " {}", "tooltip": false },
+  "hyprland/window": { "max-length": 50, "separate-outputs": true, "rewrite": { "": "Hyprland" } },
+
+  "clock": {
+    "format": "  {:%H:%M}",
+    "format-alt": "  {:%A, %d %B %Y}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": { "format": { "today": "<span color='#f38ba8'><b>{}</b></span>" } }
+  },
+
+  "cpu": { "format": "  {usage}%", "interval": 2, "on-click": "kitty btop" },
+  "memory": { "format": "  {percentage}%", "interval": 5, "on-click": "kitty btop" },
+  "temperature": { "format": "  {temperatureC}°", "critical-threshold": 85, "format-critical": "  {temperatureC}°" },
+  "pulseaudio": {
+    "format": "{icon}  {volume}%",
+    "format-muted": "  muted",
+    "format-icons": { "default": ["", ""] },
+    "on-click": "pavucontrol",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+  "bluetooth": { "format": "", "format-disabled": "", "format-connected": " {num_connections}", "tooltip-format": "{device_alias}", "on-click": "blueman-manager" },
+  "network": {
+    "format-wifi": "  {essid}",
+    "format-ethernet": "  {ipaddr}",
+    "format-disconnected": "  offline",
+    "tooltip-format": "{ifname}  {signalStrength}%  {bandwidthDownBytes}",
+    "on-click": "nm-connection-editor"
+  },
+  "battery": {
+    "format": "{icon}  {capacity}%",
+    "format-charging": "  {capacity}%",
+    "format-icons": ["", "", "", "", ""],
+    "states": { "warning": 25, "critical": 12 }
+  },
+  "custom/notification": {
+    "tooltip": false,
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "<span foreground='#f38ba8'><sup></sup></span>",
+      "none": "",
+      "dnd-notification": "<span foreground='#f38ba8'><sup></sup></span>",
+      "dnd-none": ""
+    },
+    "return-type": "json",
+    "exec": "swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true
+  },
+  "custom/power": { "format": "", "tooltip": false, "on-click": "~/.local/bin/fzf-popup power" },
+  "tray": { "spacing": 8, "icon-size": 16 }
+}
