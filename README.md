@@ -1,8 +1,31 @@
 # Dotfiles
 
 Terminal environment for Ubuntu/Debian: zsh (oh-my-zsh + powerlevel10k), fzf, zoxide,
-Neovim (LazyVim), tmux, kitty, yazi, herdr, git. Each folder in `stow/` is a
-[GNU stow](https://www.gnu.org/software/stow/) package that mirrors `$HOME`.
+Neovim (LazyVim), tmux, kitty, yazi, herdr, git, plus a **Hyprland** desktop
+(Catppuccin Mocha, fzf-driven popups, NVIDIA) tuned for a Charybdis Mini keyboard.
+Each folder in `stow/` is a [GNU stow](https://www.gnu.org/software/stow/) package that mirrors `$HOME`.
+
+## Provision a brand-new laptop from your old machine (one script)
+
+`scripts/provision_laptop.sh` runs on the **old** machine and sets the new one up over SSH:
+SSH keys, this repo, `install.sh`, Claude Code + Codex (binaries, settings, keys), and the Chrome
+profile including the key that decrypts its cookies/passwords.
+
+```sh
+# 1. on the new laptop's own console, once (Ubuntu):
+sudo apt install -y openssh-server && sudo systemctl enable --now ssh
+echo 'USER ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/99-setup-tmp && sudo chmod 440 /etc/sudoers.d/99-setup-tmp   # temporary
+
+# 2. on the old machine (close Chrome first):
+scripts/provision_laptop.sh USER@HOST            # keys sshkeys dotfiles install ai chrome
+# 3. reboot the laptop (NVIDIA modules), log in via GDM > gear icon > Hyprland, then:
+scripts/provision_laptop.sh USER@HOST chrome-key # Chrome login key -> laptop keyring
+scripts/provision_laptop.sh USER@HOST finish     # removes the temporary sudo rule
+```
+
+Any step can be run alone (`sshkeys`, `dotfiles`, `install`, `ai`, `chrome`, ...), and
+`... check` prints a read-only status report. Set `KEY=~/.ssh/other_key` to choose the SSH key.
+Secrets are streamed over SSH and never printed or stored in the repo.
 
 ## Install on a new machine
 
@@ -18,11 +41,13 @@ Run it as your normal user (it uses `sudo` where needed). It is safe to re-run.
 | Step | Script | What it does |
 |---|---|---|
 | 1 | `install_packages.sh` | apt packages, fzf, Neovim 0.11+ (`/opt`), yazi + glow (snap), lazygit, herdr, Nerd Font |
-| 2 | `install_zsh_ohmyzsh.sh` | zsh, oh-my-zsh, default shell |
+| 2 | `install_zsh_ohmyzsh.sh` | zsh, oh-my-zsh, default shell (`sudo chsh`, no prompt) |
 | 3 | `install_plugins.sh` | powerlevel10k and zsh plugins |
+| 3b | `install_hyprland.sh` | Hyprland stack, **NVIDIA open driver** + early KMS + udev GPU names, Google Chrome |
 | 4 | `stow_dotfiles.sh` | creates XDG dirs, **moves conflicting files to `~/.dotfiles-backup/<timestamp>/`**, then stows |
 | 5 | `post_install.sh` | `ya pkg install` (yazi plugins), `Lazy! sync` (Neovim), creates `~/.config/zsh/secrets.zsh` |
-| 6-7 | `set_background.sh`, `setup_gnome.sh` | GNOME only, skipped elsewhere |
+| 6 | `setup_hyprland_theme.sh` | dark GTK theme + Papirus icons (needs a session bus, otherwise skipped) |
+| 7-8 | `set_background.sh`, `setup_gnome.sh` | GNOME only, non-fatal |
 
 Afterwards: put API keys in `~/.config/zsh/secrets.zsh` (git-ignored, never committed),
 select the *JetBrainsMono Nerd Font* in your terminal, and log out/in once so the new
@@ -31,9 +56,83 @@ default shell applies. tmux plugins install themselves on first `tmux` start.
 Re-deploy only the links: `./scripts/stow_dotfiles.sh`. Dry run of one package:
 `cd stow && stow -nvS -t ~ zsh`.
 
+## Hyprland desktop
+
+Catppuccin Mocha everywhere: Hyprland, hyprlock (lock screen), hypridle, hyprpaper (generated
+wallpaper, `scripts/gen_wallpaper.sh`), Waybar, swaync (notification center), kitty, fzf.
+Search UIs are all **fzf** in a floating kitty (`stow/bin/.local/bin/fzf-*`): app launcher,
+window switcher, clipboard history (cliphist), file finder, live keybinding cheat sheet, power menu.
+Log in through GDM: gear icon, **Hyprland**.
+
+### Keybindings (for the Charybdis Mini, see next section)
+
+`Super` is on both outer top corner keys. Hold the Super on the **opposite hand** of the key you press.
+
+| Keys | Action |
+|---|---|
+| Super + Enter | kitty (Super + Shift + Enter: yazi) |
+| Super + D / Space | app launcher (fzf) |
+| Super + V | clipboard history (fzf) |
+| Super + M | window switcher (fzf) |
+| Super + Shift + D | file finder (fzf) |
+| Super + / | keybinding cheat sheet (fzf) |
+| Super + Shift + Backspace | power menu (fzf) |
+| Super + Backspace | lock |
+| Super + H/J/K/L | focus (+ Shift: move window, + Ctrl: swap) |
+| Super + Q/W/E/R/T | workspaces 1-5 (+ Shift: move window there); Super + 1-9 on layer 1 |
+| Super + U / I | previous / next workspace |
+| Super + X / F / G / C | close / fullscreen / float / center |
+| Super + ; | resize mode (H/J/K/L, leave with Enter/Space/;) |
+| Super + S | scratchpad |
+| Super + A (+ Shift) | screenshot region to clipboard (to file) |
+| Super + Shift + N | notification center |
+| Super + B | Chrome |
+| Super + Ctrl + Shift + X | quit Hyprland |
+
+### NVIDIA notes (hybrid AMD + RTX laptop)
+
+Follows <https://wiki.hypr.land/0.45.0/Nvidia/>. Things that bit us:
+
+- Blackwell GPUs (RTX 50xx) need the **open kernel modules** (`nvidia-driver-NNN-open`); the closed
+  `nvidia-driver-580` reports "No devices were found". Userspace is still NVIDIA's proprietary stack.
+- `/etc/modprobe.d/nvidia.conf` = `options nvidia_drm modeset=1 fbdev=1`; the four nvidia modules
+  are listed in `/etc/initramfs-tools/modules` (then `update-initramfs -u`).
+- **Do not** `apt install libnvidia-egl-gbm1` on Ubuntu: it conflicts with `libnvidia-gl-NNN`
+  (which already ships the GBM backend) and apt silently *removes the driver*.
+- `AQ_DRM_DEVICES` is colon-separated, but PCI by-path names contain colons, so udev creates
+  `/dev/dri/nvidia-gpu` and `/dev/dri/amd-igpu` (`install_hyprland.sh`). NVIDIA is listed first so it
+  renders; the AMD iGPU only scans out the panel.
+- Chrome must render on the same GPU as the compositor. Flags live in the `$browser` bind and in
+  `stow/chrome/.local/share/applications/google-chrome.desktop` (Google's package ignores
+  `chrome-flags.conf`). A crashed GPU process shows up as `use-gl=disabled` / `gpu-recent-crash-count>0`
+  in `pgrep -af type=gpu-process`; kill stale Chrome with `pkill -x chrome` (not `-f google-chrome`).
+
+## Charybdis Mini keyboard
+
+The VIA layout is `stow/charybdis/.config/charybdis/layout.json` (load it in VIA > Save + Load).
+`kbmap` draws it in the terminal: `kbmap` (all layers), `kbmap 1` (one layer), `kbmap | less -R`.
+
+```
+ BASE      Super    Q  W  E  R  T      Y  U  I  O  P   Super
+          Ctrl/Esc  A  S  D  F  G      H  J  K  L  ;  Alt/Tab
+           Shift   Z* X  C  V  B      N  M  ,  .  /*  Shift
+   thumbs:  Layer1  Backspace  Space        Enter  Layer2      (Z and / hold = mouse layer)
+```
+
+Layer 1 (hold left thumb): numbers, ``- = [ ] \ ' ` ``. Layer 2 (hold right thumb): arrows, Home/End/PgUp/PgDn,
+media, brightness, copy/paste/Alt+F4/zoom macros. Layer 3 (hold Z or /): mouse buttons, DPI/sniper/scroll,
+F1-F12, Reset. Super/Ctrl/Alt/Shift pass through every layer. Tap-hold keys (`Ctrl/Esc`, `Alt/Tab`):
+hold a touch longer if a fast chord types Esc/Tab instead.
+
+## AI tools
+
+`provision_laptop.sh ... ai` copies Claude Code (current version only), Codex, their settings, hooks,
+plugins, rules and `~/.config/zsh/secrets.zsh` (holds `LITELLM_API_KEY`), rewriting `$HOME` paths.
+Transcripts and caches are not copied.
+
 ## Packages
 
-`bash fzf git herdr kitty nvim tmux vscode yazi zsh` are deployed.
+`bash bin charybdis chrome fzf git herdr hypr kitty nvim swaync tmux vscode waybar yazi zsh` are deployed.
 `gnome`, `terminator` are optional, `skhd`/`yabai` are macOS-only, and `ssh` is not
 deployed (stale; never overwrites `~/.ssh/config`). Add a package by creating
 `stow/<name>/<path relative to $HOME>` and listing it in `PACKAGES` in
