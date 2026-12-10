@@ -3,6 +3,15 @@ onboarding = false
 # `herdr --default-config` (v0.9.5), not guessed. Kept alongside tmux, which
 # remains installed and untouched as a fallback during the trial period.
 #
+# KEYBOARD MODEL (Charybdis Mini, see README): Hyprland owns  Super + key  (windows, workspaces).
+# Herdr owns  Super + Alt + key  = the SAME key one level deeper (panes, tabs, workspaces of herdr):
+#     Hyprland  Super+H/J/K/L  focus window    ->  herdr  Super+Alt+H/J/K/L  focus pane
+#     Hyprland  Super+U / I    prev/next ws    ->  herdr  Super+Alt+U / I    prev/next tab
+#     Hyprland  Super+Enter    new terminal    ->  herdr  Super+Alt+Enter    new tab
+#     Hyprland  Super+X / F    close / full    ->  herdr  Super+Alt+X / F    close pane / zoom
+# Physically: left Super corner key (left pinky) + Alt/Tab key held (right pinky) + any letter.
+# Hyprland has no Super+Alt binds, so nothing collides. The ctrl+a prefix keeps working as a fallback.
+#
 # Hierarchy note (corrected from initial research): Workspace ~= tmux session,
 # Tab ~= tmux window, Pane ~= tmux pane. There is no separate fourth level —
 # the Herdr server itself is the single persistent daemon, analogous to the
@@ -10,21 +19,19 @@ onboarding = false
 
 [theme]
 name = "catppuccin"
-# No built-in "frappe" flavor exists (only base "catppuccin" [mocha-like] and
-# "catppuccin-latte"). Exact Frappe palette is forced via overrides below so
-# the look matches the current Kitty Catppuccin-Frappe theme regardless.
+# Exact Catppuccin Mocha palette via overrides, matching kitty / Hyprland / Waybar.
 
 auto_switch = false
 [theme.custom]
-sidebar_bg    = "#232634"  # Frappe crust
-panel_bg      = "#303446"  # Frappe base
-active_row_bg = "#414559"  # Frappe surface0
-selection_bg  = "#51576d"  # Frappe surface1
-accent        = "#ca9ee6"  # Frappe mauve
-green         = "#a6d189"  # Frappe green
-blue          = "#8caaee"  # Frappe blue
-red           = "#e78284"  # Frappe red
-yellow        = "#e5c890"  # Frappe yellow
+sidebar_bg    = "#11111b"  # Mocha crust
+panel_bg      = "#1e1e2e"  # Mocha base
+active_row_bg = "#313244"  # Mocha surface0
+selection_bg  = "#45475a"  # Mocha surface1
+accent        = "#cba6f7"  # Mocha mauve
+green         = "#a6e3a1"  # Mocha green
+blue          = "#89b4fa"  # Mocha blue
+red           = "#f38ba8"  # Mocha red
+yellow        = "#f9e2af"  # Mocha yellow
 
 [terminal]
 kitty_graphics = true
@@ -33,17 +40,17 @@ kitty_graphics = true
 # `split-window -c "#{pane_current_path}"` behavior — no change needed.
 
 [keys]
-prefix = "ctrl+a"
+prefix = "ctrl+a"   # fallback path; the Super+Alt chords below avoid the prefix for everyday moves
 
 # --- Tabs (~= tmux windows) ---
-new_tab      = "prefix+c"              # matches tmux: bind c new-window
-previous_tab = ["prefix+p", "alt+p"]   # alt+p direct, matching tmux bind -n M-p
-next_tab     = ["prefix+n", "alt+n"]   # alt+n direct, matching tmux bind -n M-n
+new_tab      = ["prefix+c", "super+alt+enter"]   # Hyprland: Super+Enter = new terminal
+previous_tab = ["prefix+p", "super+alt+u"]       # Hyprland: Super+U = previous workspace
+next_tab     = ["prefix+n", "super+alt+i"]       # Hyprland: Super+I = next workspace
 rename_tab   = "prefix+comma"          # avoids clashing with resize_mode below; idiomatic tmux equivalent
 close_tab    = "prefix+shift+x"        # Herdr default, no tmux equivalent was customized
 
 # --- Workspaces (~= tmux sessions) ---
-workspace_picker = ["prefix+w", "prefix+ctrl+s"]  # tmux had: bind S choose-session / bind C-s choose-tree -Zs
+workspace_picker = ["prefix+w", "prefix+ctrl+s", "super+alt+w"]  # tmux had: bind S choose-session / bind C-s choose-tree -Zs
 new_workspace     = "prefix+shift+n"
 rename_workspace  = "prefix+shift+w"
 close_workspace   = "prefix+shift+d"
@@ -58,11 +65,12 @@ new_worktree = "prefix+shift+g"
 # VERIFY ON FIRST USE: confirm v/| produce left-right panes and -/s produce
 # top-bottom panes, matching the old tmux bindings; if inverted, swap the
 # two alias groups below.
-split_vertical   = ["prefix+v", "prefix+shift+backslash"]   # tmux: bind | / bind v -> split -h (side by side)
-split_horizontal = ["prefix+minus", "prefix+s"]        # tmux: bind - / bind s -> split -v (stacked)
+split_vertical   = ["prefix+v", "prefix+shift+backslash", "super+alt+v"]   # v = side by side
+split_horizontal = ["prefix+minus", "prefix+s", "super+alt+s"]            # s = stacked
 
-close_pane = ["prefix+x", "prefix+ctrl+c"]   # tmux: bind ^C kill-pane
-zoom       = ["prefix+z", "prefix+m"]         # tmux: bind m resize-pane -Z
+close_pane = ["prefix+x", "prefix+ctrl+c", "super+alt+x"]   # Hyprland: Super+X = close window
+zoom       = ["prefix+z", "prefix+m", "super+alt+f"]         # Hyprland: Super+F = fullscreen
+cycle_pane_next = ["prefix+tab", "super+alt+n"]              # Hyprland: Super+N = cycle windows
 clear_pane = "prefix+shift+y"                 # tmux: bind Y send-keys "clear"
 
 # Direct (non-prefixed) smart pane navigation, replacing vim-tmux-navigator's
@@ -74,29 +82,30 @@ clear_pane = "prefix+shift+y"                 # tmux: bind Y send-keys "clear"
 # Prefix-only on purpose: herdr captures direct ctrl+h/j/k/l before any pane
 # sees them (no per-app passthrough), which breaks nvim splits, neo-tree,
 # blink.cmp (<C-j>/<C-k>/<C-l>) and fzf. ctrl+a then h/j/k/l moves between panes.
-focus_pane_left  = "prefix+h"
-focus_pane_down  = "prefix+j"
-focus_pane_up    = "prefix+k"
-focus_pane_right = "prefix+l"
-# Left sidebar (spaces + agents): alt+b directly, or ctrl+a then b.
-toggle_sidebar = ["prefix+b", "alt+b"]
+# Super+Alt+H/J/K/L is safe for nvim/fzf: Hyprland never uses it and no pane app binds it.
+focus_pane_left  = ["prefix+h", "super+alt+h"]
+focus_pane_down  = ["prefix+j", "super+alt+j"]
+focus_pane_up    = ["prefix+k", "super+alt+k"]
+focus_pane_right = ["prefix+l", "super+alt+l"]
+# Left sidebar (spaces + agents): Super+Alt+B ("bar"), or ctrl+a then b.
+toggle_sidebar = ["prefix+b", "super+alt+b"]
 
 # Native repeatable resize mode replaces tmux's `bind -r H/J/K/L resize-pane`.
-# Enter with prefix+r, then use h/j/k/l (or arrows) repeatedly, exit with
-# esc/enter. Left at Herdr's default binding.
-# resize_mode = "prefix+r"
+# Enter with prefix+r or Super+Alt+R (Hyprland: Super+; is its resize mode), then h/j/k/l (or arrows)
+# repeatedly, exit with esc/enter.
+resize_mode = ["prefix+r", "super+alt+r"]
 
 detach = ["prefix+q", "prefix+ctrl+d"]   # tmux: bind ^D detach
 
 [keys.indexed]
-tabs = "alt"   # bare alt+1..9 switches tabs directly, matching tmux bind -n M-1..M-9
+tabs = "super+alt"   # Super+Alt+1..9 switches tabs (digits live on keyboard layer 1: hold left thumb)
 
 [worktrees]
 directory = "~/worktrees"   # Herdr's own default is ~/.herdr/worktrees; adjust per project as needed
 
 [ui]
 tab_bar_position  = "top"       # matches current tmux `status-position top`
-accent            = "#ca9ee6"   # Frappe mauve, matches [theme.custom]
+accent            = "#cba6f7"   # Mocha mauve, matches [theme.custom]
 status_indicators = "dots"
 
 [ui.toast]

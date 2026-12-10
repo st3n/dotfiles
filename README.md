@@ -124,6 +124,26 @@ media, brightness, copy/paste/Alt+F4/zoom macros. Layer 3 (hold Z or /): mouse b
 F1-F12, Reset. Super/Ctrl/Alt/Shift pass through every layer. Tap-hold keys (`Ctrl/Esc`, `Alt/Tab`):
 hold a touch longer if a fast chord types Esc/Tab instead.
 
+## herdr
+
+Same logic as Hyprland, one level deeper: Hyprland owns `Super + key` (windows/workspaces), herdr owns
+**`Super + Alt + the same key`** (panes/tabs). Physically: left Super corner key + hold the `Alt/Tab` key
+(right pinky) + any letter. The `ctrl+a` prefix still works as a fallback. Theme is Catppuccin Mocha.
+
+| Keys | Action | Hyprland twin |
+|---|---|---|
+| Super + Alt + H/J/K/L | focus pane | Super + H/J/K/L |
+| Super + Alt + U / I | previous / next tab | Super + U / I |
+| Super + Alt + Enter | new tab | Super + Enter |
+| Super + Alt + X / F | close pane / zoom | Super + X / F |
+| Super + Alt + V / S | split side-by-side / stacked | |
+| Super + Alt + N | cycle panes | Super + N |
+| Super + Alt + R | resize mode (h/j/k/l, Enter to leave) | Super + ; |
+| Super + Alt + W / B | workspace picker / sidebar | |
+| Super + Alt + 1-9 | switch tab (digits are on keyboard layer 1) | |
+
+Validate edits with `herdr config check`, apply with `herdr server reload-config`.
+
 ## AI tools
 
 `provision_laptop.sh ... ai` copies Claude Code (current version only), Codex, their settings, hooks,
