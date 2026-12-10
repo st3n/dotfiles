@@ -1,0 +1,10 @@
+#!/bin/bash
+# Live keybinding cheat sheet from the running Hyprland
+. "$(dirname "$(readlink -f "$0")")/fzf-common"
+hyprctl binds -j | jq -r '
+  def m: (if (.modmask/64|floor)%2==1 then "SUPER+" else "" end)
+       + (if (.modmask/4|floor)%2==1 then "CTRL+" else "" end)
+       + (if (.modmask/8|floor)%2==1 then "ALT+" else "" end)
+       + (if .modmask%2==1 then "SHIFT+" else "" end);
+  .[] | select(.mouse|not) | "\(m)\(.key)\t\(.dispatcher) \(.arg)"' \
+  | column -t -s $'\t' | fzf --prompt='Keys ❯ ' --header='type to search bindings (Super = either pinky key)' --no-sort >/dev/null

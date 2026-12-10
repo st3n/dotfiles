@@ -1,0 +1,7 @@
+#!/bin/bash
+# Clipboard history (cliphist) with preview
+. "$(dirname "$(readlink -f "$0")")/fzf-common"
+sel=$(cliphist list | fzf --prompt='Clipboard ❯ ' --no-sort \
+  --preview='cliphist decode {1} | head -c 3000 | (file -b --mime-type - | grep -q ^image && cliphist decode {1} | chafa -s ${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES} - || cliphist decode {1} | head -c 3000)' \
+  --preview-window=right,50%,border-left)
+[ -n "$sel" ] && printf '%s' "$sel" | cliphist decode | wl-copy

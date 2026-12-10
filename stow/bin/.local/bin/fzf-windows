@@ -1,0 +1,6 @@
+#!/bin/bash
+# Window switcher (all workspaces)
+. "$(dirname "$(readlink -f "$0")")/fzf-common"
+sel=$(hyprctl clients -j | jq -r '.[] | select(.mapped) | "\(.workspace.name)\t\(.class)\t\(.title)\t\(.address)"' \
+  | sort -n | fzf --delimiter=$'\t' --with-nth=1..3 --prompt='Window ❯ ' --header='workspace  class  title')
+[ -n "$sel" ] && hyprctl dispatch focuswindow "address:$(cut -f4 <<<"$sel")"

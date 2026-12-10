@@ -1,0 +1,10 @@
+#!/bin/bash
+. "$(dirname "$(readlink -f "$0")")/fzf-common"
+sel=$(printf '%s\n' '  Lock' '  Logout' '󰤄  Suspend' '  Reboot' '  Shutdown' | fzf --prompt='Power ❯ ' --no-info --height=100%)
+case "$sel" in
+  *Lock) hyprlock ;;
+  *Logout) hyprctl dispatch exit ;;
+  *Suspend) systemctl suspend ;;
+  *Reboot) systemctl reboot ;;
+  *Shutdown) systemctl poweroff ;;
+esac

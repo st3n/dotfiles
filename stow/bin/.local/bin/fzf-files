@@ -1,0 +1,11 @@
+#!/bin/bash
+# File finder under $HOME. Enter = open, ctrl-y = reveal folder in yazi
+. "$(dirname "$(readlink -f "$0")")/fzf-common"
+out=$(fdfind --type f --hidden --follow --exclude .git --exclude node_modules --exclude .cache . "$HOME" \
+  | sed "s|^$HOME/|~/|" \
+  | fzf --expect=ctrl-y --prompt='File ❯ ' --header='enter: open   ctrl-y: folder in yazi' \
+        --preview='batcat --color=always --style=numbers --line-range=:200 "$(sed "s|^~|$HOME|" <<<{})" 2>/dev/null || file {}' \
+        --preview-window=right,55%,border-left)
+key=$(sed -n 1p <<<"$out"); f=$(sed -n 2p <<<"$out"); f="${f/#\~/$HOME}"
+[ -z "$f" ] && exit 0
+if [ "$key" = ctrl-y ]; then setsid -f kitty yazi "$f" >/dev/null 2>&1; else setsid -f xdg-open "$f" >/dev/null 2>&1; fi

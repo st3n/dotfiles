@@ -1,0 +1,6 @@
+#!/bin/bash
+# fzf-popup <tool>  ->  floating kitty (class fzf-popup) running ~/.local/bin/fzf-<tool>
+tool="${1:?usage: fzf-popup launcher|windows|clip|files|keys|power}"
+exec kitty --class fzf-popup --title "$tool" \
+  -o confirm_os_window_close=0 -o background_opacity=0.92 -o font_size=13 -o window_padding_width=6 \
+  "$HOME/.local/bin/fzf-$tool"
