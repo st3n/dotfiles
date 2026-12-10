@@ -20,8 +20,8 @@ else
 fi
 
 # Set Zsh as default shell if not already
-if [ "$SHELL" != "$ZSH_PATH" ]; then
-  chsh -s "$ZSH_PATH"
+if [ "$(getent passwd "$USER" | cut -d: -f7)" != "$ZSH_PATH" ]; then
+  sudo chsh -s "$ZSH_PATH" "$USER"
 fi
 
 echo "Zsh and Oh My Zsh installed."
