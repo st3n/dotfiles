@@ -23,6 +23,9 @@ bash "$SCRIPTS_DIR/install_zsh_ohmyzsh.sh"
 # 3. Install Zsh plugins
 bash "$SCRIPTS_DIR/install_plugins.sh"
 
+# 3b. Hyprland desktop, NVIDIA driver, Google Chrome
+bash "$SCRIPTS_DIR/install_hyprland.sh"
+
 # 4. Stow dotfiles
 bash "$SCRIPTS_DIR/stow_dotfiles.sh"
 

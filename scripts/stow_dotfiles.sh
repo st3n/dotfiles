@@ -16,7 +16,7 @@ BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d%H%M%S)"
 # Packages to deploy on Linux. Left out on purpose: skhd/yabai (macOS only),
 # gnome/terminator (optional), ssh (stale, and would never overwrite the live
 # ~/.ssh/config).
-PACKAGES=(bash fzf git herdr kitty nvim tmux vscode yazi zsh)
+PACKAGES=(bash bin chrome fzf git herdr hypr kitty nvim swaync tmux vscode waybar yazi zsh)
 
 echo "Ensuring XDG base directories exist..."
 mkdir -p \
