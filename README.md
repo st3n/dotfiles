@@ -95,13 +95,17 @@ Follows <https://wiki.hypr.land/0.45.0/Nvidia/>. Things that bit us:
 
 - Blackwell GPUs (RTX 50xx) need the **open kernel modules** (`nvidia-driver-NNN-open`); the closed
   `nvidia-driver-580` reports "No devices were found". Userspace is still NVIDIA's proprietary stack.
-- `/etc/modprobe.d/nvidia.conf` = `options nvidia_drm modeset=1 fbdev=1`; the four nvidia modules
-  are listed in `/etc/initramfs-tools/modules` (then `update-initramfs -u`).
+- Early KMS (`options nvidia_drm modeset=1 fbdev=1` plus the four nvidia modules in
+  `/etc/initramfs-tools/modules`) is **opt-in**: `NVIDIA_EARLY_KMS=1 scripts/install_hyprland.sh`.
+  On the Intel + RTX laptop it doubled the initrd (92 -> 183 MB) and kernel 7.0.0-44 failed to boot.
+  The driver package already ships `modeset=1`. If you enable it, check the initrd size.
 - **Do not** `apt install libnvidia-egl-gbm1` on Ubuntu: it conflicts with `libnvidia-gl-NNN`
   (which already ships the GBM backend) and apt silently *removes the driver*.
 - `AQ_DRM_DEVICES` is colon-separated, but PCI by-path names contain colons, so udev creates
-  `/dev/dri/nvidia-gpu` and `/dev/dri/amd-igpu` (`install_hyprland.sh`). NVIDIA is listed first so it
-  renders; the AMD iGPU only scans out the panel.
+  `/dev/dri/nvidia-gpu` and `/dev/dri/igpu` (`install_hyprland.sh`). The GPU order and the NVIDIA
+  GBM/GLX env vars are per machine, in the git-ignored `~/.config/hypr/machine.conf`:
+  AMD iGPU laptop -> NVIDIA renders first (env vars set); Intel iGPU laptop -> Intel renders, NVIDIA
+  is for offload (NVIDIA-first with Intel scanout showed no frames).
 - Chrome must render on the same GPU as the compositor. Flags live in the `$browser` bind and in
   `stow/chrome/.local/share/applications/google-chrome.desktop` (Google's package ignores
   `chrome-flags.conf`). A crashed GPU process shows up as `use-gl=disabled` / `gpu-recent-crash-count>0`
