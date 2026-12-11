@@ -81,3 +81,7 @@ sudo tee /etc/udev/rules.d/50-charybdis-via.rules >/dev/null <<'RULE'
 KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="a8f8", ATTRS{idProduct}=="1834", TAG+="uaccess", MODE="0660", GROUP="plugdev"
 RULE
 sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=hidraw --action=change
+
+# hypridle is started by `exec-once` in hyprland.conf (env is ready by then). The packaged systemd user
+# unit starts too early (no Wayland display yet) and crash-loops, so mask it for this user.
+systemctl --user mask hypridle.service
