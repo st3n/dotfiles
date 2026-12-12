@@ -8,7 +8,14 @@
   "spacing": 6,
   "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/submap", "hyprland/window"],
   "modules-center": ["clock"],
-  "modules-right": ["tray", "cpu", "memory", "temperature", "pulseaudio", "bluetooth", "network", "battery", "custom/notification", "custom/power"],
+  "modules-right": ["hyprland/language", "tray", "cpu", "memory", "temperature", "pulseaudio", "bluetooth", "network", "battery", "custom/notification", "custom/power"],
+
+  "hyprland/language": {
+    "format": "{}",
+    "format-en": "EN",
+    "format-uk": "UA",
+    "on-click": "hyprctl switchxkblayout all next"
+  },
 
   "custom/launcher": { "format": "", "tooltip": false, "on-click": "~/.local/bin/fzf-popup launcher" },
   "hyprland/workspaces": {

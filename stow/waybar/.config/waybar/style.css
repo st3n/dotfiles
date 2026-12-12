@@ -10,7 +10,7 @@
 window#waybar { background: transparent; color: @text; }
 
 /* every module is a rounded "pill" */
-#custom-launcher, #workspaces, #submap, #window, #clock, #tray, #cpu, #memory, #temperature,
+#custom-launcher, #workspaces, #submap, #window, #clock, #language, #tray, #cpu, #memory, #temperature,
 #pulseaudio, #bluetooth, #network, #battery, #custom-notification, #custom-power {
   background: alpha(@base, 0.82);
   padding: 0 14px;
@@ -27,6 +27,7 @@ window#waybar { background: transparent; color: @text; }
 #window { color: @subtext0; }
 #submap { color: @crust; background: @red; font-weight: bold; }
 #clock { color: @lavender; font-weight: bold; }
+#language { color: @mauve; font-weight: bold; }
 #cpu { color: @sapphire; }
 #memory { color: @teal; }
 #temperature { color: @peach; }
