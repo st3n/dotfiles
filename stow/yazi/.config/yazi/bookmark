@@ -1,5 +1,6 @@
 yocto snapd	/home/ihorhol/secure-os-yocto/build/tmp-def/work/cortexa72-poky-linux/snapd/git/image/usr/lib/snapd/info	3
 temp	/home/ihorhol/Downloads/Smarthome2/	1
 meta-nasa-distro	/home/ihorhol/secure-os-yocto/meta-rpi-secure/meta-nasa-distro/	0
+Desktop	/home/ihor-hala/Desktop/	d
 Desktop	/home/ihorhol/Desktop/	d
 canonical snapd	/home/ihorhol/canonical/custom-uc/snaps/snapd.contant/lib/	2
