@@ -84,7 +84,7 @@ Log in through GDM: gear icon, **Hyprland**.
 | Super + X / F / G / C | close / fullscreen / float / center |
 | Super + ; | resize mode (H/J/K/L, leave with Enter/Space/;) |
 | Super + S | scratchpad |
-| Super + A (+ Shift) | screenshot region to clipboard (to file) |
+| Super + A (+ Shift) / PrtSc | screenshot region to clipboard (to file); see Charybdis section for the thumb chord |
 | Super + Shift + N | notification center |
 | Super + B | Chrome |
 | Super + Ctrl + Shift + X | quit Hyprland |
@@ -123,16 +123,42 @@ The VIA layout is `stow/charybdis/.config/charybdis/layout.json` (load it in VIA
    thumbs:  Layer1  Backspace  Space        Enter  Layer2      (Z and / hold = mouse layer)
 ```
 
-Layer 1 (hold left thumb): numbers, ``- = [ ] \ ' ` ``. Layer 2 (hold right thumb): arrows, Home/End/PgUp/PgDn,
-media, brightness, copy/paste/Alt+F4/zoom macros. Layer 3 (hold Z or /): mouse buttons, DPI/sniper/scroll,
-F1-F12, Reset. Super/Ctrl/Alt/Shift pass through every layer. Tap-hold keys (`Ctrl/Esc`, `Alt/Tab`):
-hold a touch longer if a fast chord types Esc/Tab instead.
+Layer 1 (hold left thumb): numbers, ``- = [ ] \ ' ` ``, plus **dev macros** on the left hand. Layer 2 (hold
+right thumb): arrows, Home/End/PgUp/PgDn, media, brightness, terminal copy/paste/zoom macros, and the
+**screenshot key**. Layer 3 (hold Z or /): mouse buttons, DPI/sniper/scroll, F1-F12, Reset.
+Super/Ctrl/Alt/Shift pass through every layer. Tap-hold keys (`Ctrl/Esc`, `Alt/Tab`): hold a touch
+longer if a fast chord types Esc/Tab instead.
+
+**Screenshot**: hold the right-thumb layer key (L2) and tap the left-thumb Space key: a two-thumb chord, no
+finger travel. `PrtSc` = region to clipboard; with Shift = region to file (`~/Pictures/Screenshots`);
+with Ctrl = full screen to clipboard; Ctrl+Shift = full screen to file (`stow/bin/.local/bin/screenshot`).
+
+**Dev macros** (layer 1, left hand; hold the left-thumb key and tap). Chosen because a shell alias cannot do
+them: awkward shifted symbols and key-driven sequences. Typing whole commands (`git status`, `make`) is
+better done with shell aliases than with firmware macros, and never store secrets in macros.
+
+| Key (on L1) | Macro |
+|---|---|
+| G | `::` (Rust / C++ paths) |
+| R | `->` (Rust / C) |
+| E | `=>` (Rust match, JS) |
+| V | `:=` (Go) |
+| C | Ctrl+C, then Up + Enter: stop and re-run the last command |
+| X | `sudo !!` + Enter: re-run the last command as root |
+| B | Esc, `:w`, Enter: save in vim/nvim |
+
+Layer 2 (left hand, top row) keeps terminal copy/paste (Ctrl+Shift+C/V), Alt+F4 and zoom in/out.
+
+### Applying a layout without the VIA app
+
+VIA's raw-HID protocol is simple; the layout was written to the keyboard directly and read back for
+verification (0 mismatches). To go the usual way instead, load `layout.json` in VIA (Save + Load).
 
 ## herdr
 
 Same logic as Hyprland, one level deeper: Hyprland owns `Super + key` (windows/workspaces), herdr owns
 **`Super + Alt + the same key`** (panes/tabs). Physically: left Super corner key + hold the `Alt/Tab` key
-(right pinky) + any letter. The `ctrl+a` prefix still works as a fallback. Theme is Catppuccin Mocha.
+(right pinky) + any letter. The `ctrl+b` prefix still works as a fallback. Theme is Catppuccin Mocha.
 
 | Keys | Action | Hyprland twin |
 |---|---|---|
@@ -171,8 +197,8 @@ deployed (stale; never overwrites `~/.ssh/config`). Add a package by creating
 | Ctrl-F | search file contents (ripgrep), insert file |
 | Ctrl-G | lazygit in the current dir |
 | Ctrl-T / Ctrl-R / Alt-C | fzf files / history / cd |
-| herdr: Ctrl-a, then h/j/k/l | move between panes (Ctrl-h/j/k/l stay free for Neovim) |
-| herdr: Alt-b or Ctrl-a b | toggle the spaces + agents sidebar |
+| herdr: Ctrl-b, then h/j/k/l | move between panes (Ctrl-h/j/k/l stay free for Neovim) |
+| herdr: Super+Alt+b or Ctrl-b, then b | toggle the spaces + agents sidebar |
 
 ## Notes
 

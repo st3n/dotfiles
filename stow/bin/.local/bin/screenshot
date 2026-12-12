@@ -1,0 +1,15 @@
+#!/bin/bash
+# screenshot [region|full] [clip|file]   (defaults: region clip)
+#   clip -> copied to the clipboard        file -> ~/Pictures/Screenshots/shot-<time>.png (and also copied)
+mode="${1:-region}"; dest="${2:-clip}"
+args=()
+if [ "$mode" = region ]; then
+  geom="$(slurp -b 11111b99 -c cba6f7ff -s 00000000 -w 2)" || exit 0   # Esc / right-click cancels quietly
+  args=(-g "$geom")
+fi
+if [ "$dest" = file ]; then
+  f="$HOME/Pictures/Screenshots/shot-$(date +%F-%H%M%S).png"; mkdir -p "$(dirname "$f")"
+  grim "${args[@]}" "$f" && wl-copy --type image/png < "$f" && notify-send -i "$f" "Screenshot saved" "$f"
+else
+  grim "${args[@]}" - | wl-copy --type image/png && notify-send "Screenshot copied to clipboard"
+fi
