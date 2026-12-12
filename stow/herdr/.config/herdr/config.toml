@@ -10,7 +10,7 @@ onboarding = false
 #     Hyprland  Super+Enter    new terminal    ->  herdr  Super+Alt+Enter    new tab
 #     Hyprland  Super+X / F    close / full    ->  herdr  Super+Alt+X / F    close pane / zoom
 # Physically: left Super corner key (left pinky) + Alt/Tab key held (right pinky) + any letter.
-# Hyprland has no Super+Alt binds, so nothing collides. The ctrl+a prefix keeps working as a fallback.
+# Hyprland has no Super+Alt binds, so nothing collides. The ctrl+b prefix keeps working as a fallback.
 #
 # Hierarchy note (corrected from initial research): Workspace ~= tmux session,
 # Tab ~= tmux window, Pane ~= tmux pane. There is no separate fourth level —
@@ -40,12 +40,12 @@ kitty_graphics = true
 # `split-window -c "#{pane_current_path}"` behavior — no change needed.
 
 [keys]
-prefix = "ctrl+a"   # fallback path; the Super+Alt chords below avoid the prefix for everyday moves
+prefix = "ctrl+b"   # fallback path; the Super+Alt chords below avoid the prefix for everyday moves
 
 # --- Tabs (~= tmux windows) ---
 new_tab      = ["prefix+c", "super+alt+enter"]   # Hyprland: Super+Enter = new terminal
-previous_tab = ["prefix+p", "super+alt+u"]       # Hyprland: Super+U = previous workspace
-next_tab     = ["prefix+n", "super+alt+i"]       # Hyprland: Super+I = next workspace
+previous_tab = ["prefix+p", "super+alt+u", "alt+p"]  # Hyprland: Super+U = previous workspace
+next_tab     = ["prefix+n", "super+alt+i", "alt+n"]  # Hyprland: Super+I = next workspace
 rename_tab   = "prefix+comma"          # avoids clashing with resize_mode below; idiomatic tmux equivalent
 close_tab    = "prefix+shift+x"        # Herdr default, no tmux equivalent was customized
 
@@ -98,7 +98,7 @@ resize_mode = ["prefix+r", "super+alt+r"]
 detach = ["prefix+q", "prefix+ctrl+d"]   # tmux: bind ^D detach
 
 [keys.indexed]
-tabs = "super+alt"   # Super+Alt+1..9 switches tabs (digits live on keyboard layer 1: hold left thumb)
+tabs = "alt"   # Alt+1..9 switches tabs (digits live on keyboard layer 1: hold left thumb)
 
 [worktrees]
 directory = "~/worktrees"   # Herdr's own default is ~/.herdr/worktrees; adjust per project as needed
