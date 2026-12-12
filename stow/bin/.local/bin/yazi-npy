@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Preview .npy / .npz / .parquet for yazi using the "pydata" conda env.
+# usage: yazi-npy FILE
+exec "$HOME/miniforge3/envs/pydata/bin/python" -I - "$1" <<'PY'
+import sys, os
+import numpy as np
+path = sys.argv[1]
+ext = os.path.splitext(path)[1].lower()
+np.set_printoptions(linewidth=110, precision=4, suppress=True, threshold=200, edgeitems=4)
+B, M, D, R = "\x1b[1m", "\x1b[38;2;203;166;247m", "\x1b[38;2;108;112;134m", "\x1b[0m"
+
+def info(name, a):
+    print(f"{B}{M}{name}{R}  shape={a.shape}  dtype={a.dtype}  size={a.size}  {a.nbytes/1024:.1f} KiB")
+    if a.size and np.issubdtype(a.dtype, np.number):
+        print(f"{D}min={np.nanmin(a):.4g} max={np.nanmax(a):.4g} mean={np.nanmean(a):.4g} std={np.nanstd(a):.4g}{R}")
+    print(a)
+
+if ext == ".npy":
+    info(os.path.basename(path), np.load(path, allow_pickle=False, mmap_mode="r"))
+elif ext == ".npz":
+    z = np.load(path, allow_pickle=False)
+    for k in z.files:
+        info(k, z[k]); print()
+elif ext == ".parquet":
+    import pandas as pd
+    df = pd.read_parquet(path)
+    print(f"{B}{M}{os.path.basename(path)}{R}  {df.shape[0]} rows × {df.shape[1]} cols")
+    print(df.dtypes.to_string()); print()
+    pd.set_option("display.width", 120)
+    print(df.head(60).to_string())
+PY

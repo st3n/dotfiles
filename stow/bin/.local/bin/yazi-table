@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Human-readable column view of a CSV/TSV for the yazi previewer.
+
+usage: yazi-table FILE [WIDTH]
+Stdlib only. Aligns columns, colours the header (Catppuccin Mocha), right-
+aligns numbers, truncates long cells, and drops columns that do not fit.
+"""
+import csv, itertools, os, sys
+
+path = sys.argv[1]
+width = int(sys.argv[2]) if len(sys.argv) > 2 else 100
+MAX_ROWS, MAX_CELL, SAMPLE = 500, 28, 300
+
+MAUVE, DIM, TEAL, RESET, BOLD = "\x1b[38;2;203;166;247m", "\x1b[38;2;108;112;134m", "\x1b[38;2;148;226;213m", "\x1b[0m", "\x1b[1m"
+
+def is_num(s):
+    try:
+        float(s.replace(",", ""))
+        return s != ""
+    except ValueError:
+        return False
+
+with open(path, newline="", encoding="utf-8", errors="replace") as f:
+    head = f.read(8192)
+    f.seek(0)
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".tsv":
+        dialect = csv.excel_tab
+    else:
+        try:
+            dialect = csv.Sniffer().sniff(head, delimiters=",;\t|")
+        except csv.Error:
+            dialect = csv.excel
+    rows = list(itertools.islice(csv.reader(f, dialect), MAX_ROWS + 1))
+    truncated = next(csv.reader(f, dialect), None) is not None
+
+if not rows:
+    print("(empty)")
+    sys.exit()
+
+ncol = max(len(r) for r in rows)
+rows = [r + [""] * (ncol - len(r)) for r in rows]
+header, body = rows[0], rows[1:]
+def clip(s):
+    s = " ".join(s.split())
+    return s if len(s) <= MAX_CELL else s[: MAX_CELL - 1] + "…"
+
+w = [max(len(clip(r[c])) for r in rows[: SAMPLE + 1]) for c in range(ncol)]
+numeric = [all(is_num(r[c]) for r in body[:SAMPLE] if r[c] != "") and any(r[c] for r in body[:SAMPLE]) for c in range(ncol)]
+idx_w = len(str(len(body))) + 1
+
+shown, used = [], idx_w + 1
+for c in range(ncol):
+    if used + w[c] + 3 > width and shown:
+        break
+    shown.append(c)
+    used += w[c] + 3
+hidden = ncol - len(shown)
+
+def line(cells, idx, style="", numstyle=True):
+    out = f"{DIM}{idx:>{idx_w}}{RESET} "
+    for c in shown:
+        txt = clip(cells[c])
+        cell = txt.rjust(w[c]) if (numeric[c] and numstyle) else txt.ljust(w[c])
+        out += f"{style}{cell}{RESET} {DIM}│{RESET} "
+    return out.rstrip()
+
+print(line(header, "#", BOLD + MAUVE, numstyle=False))
+print(f"{DIM}" + "─" * min(used, width) + RESET)
+for i, r in enumerate(body, 1):
+    print(line(r, i, TEAL if False else ""))
+note = f"{len(body)}{'+' if truncated else ''} rows × {ncol} cols"
+if hidden:
+    note += f"  ({hidden} more cols hidden — widen the preview with M)"
+print(f"{DIM}{note}{RESET}")

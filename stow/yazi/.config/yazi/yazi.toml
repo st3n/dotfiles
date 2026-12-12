@@ -16,6 +16,9 @@ title_format = "Yazi: {cwd}"
 prepend_previewers = [
   { url = "*.{squashfs,snap}", mime = "application/octet-stream", run = "mux snap_tree_4 snap_list" },
   { url = "*.md", run = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark "$1"' },
+  { url = "*.{csv,tsv}", run = 'piper -- "$HOME/.local/bin/yazi-table" "$1" $w' },
+  { url = "*.{npy,npz,parquet}", run = 'piper -- "$HOME/.local/bin/yazi-npy" "$1"' },
+  { url = "*.ipynb", run = "nbpreview" },
   { url = "*/", run = "mux eza_tree_4 eza_tree_3 eza_tree_2 eza_tree_1" },
 ]
 

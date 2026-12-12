@@ -5,6 +5,15 @@ Neovim (LazyVim), tmux, kitty, yazi, herdr, git, plus a **Hyprland** desktop
 (Catppuccin Mocha, fzf-driven popups, NVIDIA) tuned for a Charybdis Mini keyboard.
 Each folder in `stow/` is a [GNU stow](https://www.gnu.org/software/stow/) package that mirrors `$HOME`.
 
+## yazi data previews
+
+CSV/TSV open as aligned, coloured column tables (`yazi-table`, stdlib only);
+`.npy` / `.npz` / `.parquet` show shape, dtype and stats (`yazi-npy`); `.ipynb`
+renders via `nbpreview`. Run `scripts/setup_pydata.sh` once to create the
+`pydata` conda env (numpy, pandas, pyarrow, rich) these use.
+Keys: `l`/Enter smart-enter, `f` jump-to-char, `F` smart filter, `cm` chmod,
+`Alt+d` diff, `M` maximise the preview (more columns).
+
 ## Provision a brand-new laptop from your old machine (one script)
 
 `scripts/provision_laptop.sh` runs on the **old** machine and sets the new one up over SSH:
