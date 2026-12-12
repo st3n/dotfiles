@@ -16,24 +16,10 @@ title_format = "Yazi: {cwd}"
 prepend_previewers = [
   { url = "*.{squashfs,snap}", mime = "application/octet-stream", run = "mux snap_tree_4 snap_list" },
   { url = "*.md", run = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark "$1"' },
-  { url = "*.csv", run = "mux duckdb code file" },
   { url = "*/", run = "mux eza_tree_4 eza_tree_3 eza_tree_2 eza_tree_1" },
-  { url = "*.tsv", run = "mux duckdb code" },
-  { url = "*.json", run = "mux duckdb code" },
-  { url = "*.parquet", run = "duckdb" },
-  { url = "*.txt", run = "duckdb" },
-  { url = "*.xlsx", run = "duckdb" },
-  { url = "*.db", run = "duckdb" },
-  { url = "*.duckdb", run = "duckdb" },
 ]
 
 prepend_preloaders = [
-  { url = "*.csv", run = "duckdb", multi = false },
-  { url = "*.tsv", run = "duckdb", multi = false },
-  { url = "*.json", run = "duckdb", multi = false },
-  { url = "*.parquet", run = "duckdb", multi = false },
-  { url = "*.txt", run = "duckdb", multi = false },
-  { url = "*.xlsx", run = "duckdb", multi = false },
 ]
 
 prepend_fetchers = [
