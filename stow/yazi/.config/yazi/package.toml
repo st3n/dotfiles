@@ -25,8 +25,8 @@ hash = "17ebde15c4349f90aedbc45984b98db2"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:git"
-rev = "6047ce4"
-hash = "270915fa8282a19908449530ff66f7e2"
+rev = "bebf713"
+hash = "347cc6b190eb0c2fd60513cc7ae37412"
 
 [[plugin.deps]]
 use = "ndtoan96/ouch"
