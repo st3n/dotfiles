@@ -1,12 +1,12 @@
 [[plugin.deps]]
 use = "peterfication/mux"
-rev = "e76edd5"
-hash = "8e49c6f9b24993239c4d03a1aaabce80"
+rev = "e4e6771"
+hash = "1fcbcce39229bd75e81be4dcb1d3e5a8"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:piper"
-rev = "25918dc"
-hash = "384464b6df8cb807425c521f8cd790f3"
+rev = "bebf713"
+hash = "d1e0499cae5f3aeb628c267616d4b682"
 
 [[plugin.deps]]
 use = "wylie102/duckdb"
@@ -15,12 +15,12 @@ hash = "87b9233a74325e95011670ed20bbd0d4"
 
 [[plugin.deps]]
 use = "MasouShizuka/projects"
-rev = "198c2ba"
-hash = "5eeb4f0919ce6be5d941a9290c131d7d"
+rev = "65357d3"
+hash = "bb6ceda50577c43fee497f204c4116f3"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:full-border"
-rev = "1ef5fe0"
+rev = "bebf713"
 hash = "17ebde15c4349f90aedbc45984b98db2"
 
 [[plugin.deps]]
@@ -30,8 +30,8 @@ hash = "347cc6b190eb0c2fd60513cc7ae37412"
 
 [[plugin.deps]]
 use = "ndtoan96/ouch"
-rev = "594b8a2"
-hash = "c9e628fc0312d198db22ae2fa74883b"
+rev = "596b666"
+hash = "c2f4f4aca257dcceafa9e3b828dbf1c9"
 
 [[plugin.deps]]
 use = "AnirudhG07/nbpreview"
@@ -45,18 +45,18 @@ hash = "92fbb5483657fa7976cdf4e0104e18e0"
 
 [[plugin.deps]]
 use = "h-hg/yamb"
-rev = "5f2e22e"
-hash = "699fe07e0d2d1b4af8dafb84168eeb04"
+rev = "971b858"
+hash = "da4534745930e827a44d4585bbd965eb"
 
 [[plugin.deps]]
 use = "Lil-Dank/lazygit"
-rev = "0e56060"
-hash = "ab2e66065a94cca4886b303518e44bd8"
+rev = "e73fd74"
+hash = "6ea5f37c7f219671ec504cb8311f889d"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:toggle-pane"
-rev = "1962818"
-hash = "4c0260feb50ea2437380690ffc241da7"
+rev = "bebf713"
+hash = "5b2fbef7d1513ce38ff72623a071a5e"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:smart-enter"
@@ -83,7 +83,12 @@ use = "yazi-rs/plugins:smart-filter"
 rev = "bebf713"
 hash = "d6f7351ea25a43c9b5f4315fa1e23935"
 
+[[plugin.deps]]
+use = "yazi-rs/plugins:mime-ext"
+rev = "bebf713"
+hash = "606a2b2f306ad947de3fc805ad9ecee3"
+
 [[flavor.deps]]
 use = "yazi-rs/flavors:catppuccin-mocha"
-rev = "4c57537"
-hash = "8eabb4e88096f10905a6df62cfaadbf4"
+rev = "38c08d8"
+hash = "57d33c9c6107017bf8afc8df186356c5"

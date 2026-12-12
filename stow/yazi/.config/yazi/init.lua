@@ -169,3 +169,19 @@ function Entity:squashfs()
 	child:wait()
 	ya.preview_show(self, ui.Text(lines):wrap(ui.Text.WRAP_ANY))
 end
+
+-- Faster MIME detection (no file(1) per file: big win in Yocto build/tmp trees),
+-- with Yocto/BitBake types taught to it. Unknown types still fall back to file(1).
+require("mime-ext.local"):setup({
+	with_exts = {
+		bb = "text/x-bitbake",
+		bbappend = "text/x-bitbake",
+		bbclass = "text/x-bitbake",
+		inc = "text/x-bitbake",
+		wks = "text/plain",
+		wic = "application/octet-stream",
+		sdimg = "application/octet-stream",
+		manifest = "text/plain",
+	},
+	fallback_file1 = true,
+})

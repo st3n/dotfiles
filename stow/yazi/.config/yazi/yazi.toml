@@ -15,6 +15,7 @@ title_format = "Yazi: {cwd}"
 [plugin]
 prepend_previewers = [
   { url = "*.{squashfs,snap}", mime = "application/octet-stream", run = "mux snap_tree_4 snap_list" },
+  { url = "*.{bb,bbappend,bbclass,inc,wks}", run = 'piper -- batcat --color=always --style=plain --paging=never -l bash "$1"' },
   { url = "*.md", run = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark "$1"' },
   { url = "*.{csv,tsv}", run = 'piper -- "$HOME/.local/bin/yazi-table" "$1" $w' },
   { url = "*.{npy,npz,parquet}", run = 'piper -- "$HOME/.local/bin/yazi-npy" "$1"' },
@@ -26,6 +27,8 @@ prepend_preloaders = [
 ]
 
 prepend_fetchers = [
+  { id = "mime", url = "local://*", run = "mime-ext.local", prio = "high", group = "mime" },
+  { id = "mime", url = "remote://*", run = "mime-ext.remote", prio = "high", group = "mime" },
   { id = "git", url = "*", run = "git", group = "git" },
   { id = "git", url = "*/", run = "git", group = "git" },
 ]

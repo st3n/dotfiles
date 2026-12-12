@@ -6,6 +6,10 @@ Credits to [@sxyazi](https://github.com/sxyazi) for the idea (see [issue comment
 
 [![asciicast](https://asciinema.org/a/746031.svg)](https://asciinema.org/a/746031)
 
+> NOTE: This only works with async plugins so far because this plugin itself is an async plugin. It's not possible to cross this boundary (yet). [See this issue](https://github.com/peterfication/mux.yazi/issues/25).
+>
+> This means it's not possible to use the `folder` previewer with `mux`. Use [piper](https://github.com/yazi-rs/plugins/tree/main/piper.yazi) with `ls` or `eza` for this instead.
+
 ## Installation
 
 ```bash
@@ -62,7 +66,7 @@ require("mux"):setup({
 Explanations:
 
 - `cd` before `eza` makes sure that the root does not contain the full path
-- `LS_COLORS` paints executables green, like yazi
+- Make sure to use an [eza theme](https://github.com/eza-community/eza-themes) that aligns with your [yazi flavor](https://github.com/yazi-rs/flavors).
 
 ```lua
 -- init.lua
@@ -71,25 +75,25 @@ require("mux"):setup({
 		eza_tree_1 = {
 			previewer = "piper",
 			args = {
-				'cd "$1" && LS_COLORS="ex=32" eza --oneline --tree --level 1 --color=always --icons=always --group-directories-first --no-quotes .',
+				'cd "$1" && eza --oneline --tree --level 1 --color=always --icons=always --group-directories-first --no-quotes .',
 			},
 		},
 		eza_tree_2 = {
 			previewer = "piper",
 			args = {
-				'cd "$1" && LS_COLORS="ex=32" eza --oneline --tree --level 2 --color=always --icons=always --group-directories-first --no-quotes .',
+				'cd "$1" && eza --oneline --tree --level 2 --color=always --icons=always --group-directories-first --no-quotes .',
 			},
 		},
 		eza_tree_3 = {
 			previewer = "piper",
 			args = {
-				'cd "$1" && LS_COLORS="ex=32" eza --oneline --tree --level 3 --color=always --icons=always --group-directories-first --no-quotes .',
+				'cd "$1" && eza --oneline --tree --level 3 --color=always --icons=always --group-directories-first --no-quotes .',
 			},
 		},
 		eza_tree_4 = {
 			previewer = "piper",
 			args = {
-				'cd "$1" && LS_COLORS="ex=32" eza --oneline --tree --level 4 --color=always --icons=always --group-directories-first --no-quotes .',
+				'cd "$1" && eza --oneline --tree --level 4 --color=always --icons=always --group-directories-first --no-quotes .',
 			},
 		},
 	},
@@ -152,6 +156,50 @@ Useful [just](https://github.com/casey/just) commands are defined in the [Justfi
 ```bash
 just ci
 ```
+
+### Container development
+
+This repository includes a `podman`-oriented development image that installs a pinned Yazi release and mounts the local checkout as the live `mux.yazi` plugin source inside the container.
+
+Build the image with the default Yazi version:
+
+```bash
+just container_build
+```
+
+Build the image with a specific Yazi version:
+
+```bash
+just container_build v26.1.4
+```
+
+Open an interactive shell in the container:
+
+```bash
+just container_shell v26.1.4
+```
+
+Or start Yazi directly:
+
+```bash
+just container_yazi v26.1.4
+```
+
+Inside the container, this repository is mounted at `/workspace/mux.yazi` and linked into Yazi as:
+
+```text
+/root/.config/yazi/plugins/mux.yazi
+```
+
+The local `docker/` directory is mounted into `/opt/mux-dev`, and the container entrypoint copies `docker/init.lua`, `docker/yazi.toml`, and `docker/keymap.toml` into Yazi's config directory on startup. Changes there are picked up on the next container start without rebuilding the image.
+
+The container also installs a minimal Yazi config that:
+
+- loads `mux` from `init.lua`
+- binds `P` to `plugin mux next`
+- configures `mux code file` for text and JSON previews
+
+If you're using Podman on Linux with SELinux enabled, add `:Z` to the bind mount in the `container_shell` and `container_yazi` recipes in the [Justfile](Justfile).
 
 ## License
 
