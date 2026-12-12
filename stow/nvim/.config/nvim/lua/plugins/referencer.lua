@@ -18,7 +18,7 @@ return {
   },
   config = function()
     require("referencer").setup({
-      enable = true,
+      enable = false, -- noisy "N ref" on every function; <leader>rt toggles
       format = "  %d ref",
       show_no_reference = true,
       kinds = { 12, 6, 5, 23, 8 },

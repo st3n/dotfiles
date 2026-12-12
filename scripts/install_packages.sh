@@ -21,6 +21,7 @@ sudo apt install -y \
   kitty \
   python3-pip \
   build-essential \
+  golang-go nodejs npm rustc cargo \
   libssl-dev \
   zlib1g-dev \
   libbz2-dev \
