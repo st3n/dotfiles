@@ -133,7 +133,7 @@ The VIA layout is `stow/charybdis/.config/charybdis/layout.json` (load it in VIA
 ```
 
 Layer 1 (hold left thumb): numbers, ``- = [ ] \ ' ` ``, plus **dev macros** on the left hand. Layer 2 (hold
-right thumb): arrows, Home/End/PgUp/PgDn, media, brightness, terminal copy/paste/zoom macros, and the
+right thumb): arrows, Home/End/PgUp/PgDn, media, brightness, an Alt+F4 macro, and the
 **screenshot key**. Layer 3 (hold Z or /): mouse buttons, DPI/sniper/scroll, F1-F12, Reset.
 Super/Ctrl/Alt/Shift pass through every layer. Tap-hold keys (`Ctrl/Esc`, `Alt/Tab`): hold a touch
 longer if a fast chord types Esc/Tab instead.
@@ -156,7 +156,7 @@ better done with shell aliases than with firmware macros, and never store secret
 | X | `sudo !!` + Enter: re-run the last command as root |
 | B | Esc, `:w`, Enter: save in vim/nvim |
 
-Layer 2 (left hand, top row) keeps terminal copy/paste (Ctrl+Shift+C/V), Alt+F4 and zoom in/out.
+Layer 2 (left hand, top row) keeps only the Alt+F4 macro (terminal copy/paste/zoom macros were removed).
 
 ### Applying a layout without the VIA app
 
