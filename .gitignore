@@ -9,11 +9,13 @@ stow/nvim/.config/nvim/lazyvim.json
 
 stow/tmux/.config/tmux/plugins/*
 
-# Do not ignore the User directory itself
-!stow/vscode/.config/Code/User/*
-
 # Ignore everything inside Code/
 stow/vscode/.config/Code/*
+!stow/vscode/.config/Code/User/
+stow/vscode/.config/Code/User/*
+!stow/vscode/.config/Code/User/settings.json
+!stow/vscode/.config/Code/User/keybindings.json
+!stow/vscode/.config/Code/User/extensions.txt
 
 # Ignore all directories inside User
 stow/vscode/.config/Code/User/*/

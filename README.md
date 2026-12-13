@@ -5,6 +5,29 @@ Neovim (LazyVim), tmux, kitty, yazi, herdr, git, plus a **Hyprland** desktop
 (Catppuccin Mocha, fzf-driven popups, NVIDIA) tuned for a Charybdis Mini keyboard.
 Each folder in `stow/` is a [GNU stow](https://www.gnu.org/software/stow/) package that mirrors `$HOME`.
 
+## VS Code and numerical Python
+
+Run `bash ~/dotfiles/scripts/setup_vscode.sh` as your normal user. It installs the
+current stable VS Code from Microsoft's signed APT repository, removes conflicting
+default configs from the active location (backing them up), then uses GNU Stow to
+deploy settings, keybindings and the extension list from dotfiles, and installs
+Python, Pylance, Python Debugger, Black and Jupyter extensions. Re-run it to restore
+extensions on another laptop. Upgrade with
+`sudo apt update && sudo apt install --only-upgrade code`, or your usual APT upgrades.
+APT fits Ubuntu's package management; npm is not a VS Code desktop installer.
+Avoid keeping both Snap and APT copies installed.
+
+Miniforge is expected at `~/miniforge3`, with `numlab` as the default Python
+interpreter. Existing workspace interpreter selections take precedence. Use
+**Python: Select Interpreter** to choose another environment. For `.ipynb` files,
+use **Select Kernel > Python Environments** and select `numlab` or `pydata`.
+The VS Code Jupyter extension provides notebook editing; a separate JupyterLab
+server is not needed for local notebooks. Each selected environment needs
+`ipykernel`; if absent, run `conda install -n ENV_NAME ipykernel`.
+For Python scripts, `# %%` marks cells that run in the Interactive Window.
+Settings changes through the symlink are reflected in this repo; Git sharing
+still requires your normal commit/push workflow (not automatic cloud sync).
+
 ## yazi data previews
 
 CSV/TSV open as aligned, coloured column tables (`yazi-table`, stdlib only);

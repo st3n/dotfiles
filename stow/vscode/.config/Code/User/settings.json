@@ -380,6 +380,9 @@
     "/^git checkout -q -B wrynose origin/wrynose$/": true,
     "/^source openembedded-core/oe-init-build-env /tmp/usf-scratch$/": true
   },
+  "python.condaPath": "~/miniforge3/bin/conda",
+  "python.defaultInterpreterPath": "${userHome}/miniforge3/envs/numlab/bin/python",
+  "python.terminal.activateEnvironment": true,
   "claudeCode.preferredLocation": "panel",
   "diffEditor.renderSideBySide": false,
 }
