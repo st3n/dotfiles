@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Run from a TTY (Ctrl+Alt+F3) to fix a glitched/frozen Hyprland session, then press Ctrl+Alt+F2 to go back.
+# Works from anywhere: asks the running Hyprland instance to execute hypr-recover with absolute path.
+set -u
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+exec hyprctl --instance 0 dispatch exec "$(dirname "$(readlink -f "$0")")/hypr-recover"
