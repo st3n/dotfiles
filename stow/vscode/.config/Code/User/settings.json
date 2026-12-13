@@ -258,15 +258,8 @@
   "cmake.buildDirectory": "${workspaceFolder}/build",
   "cmake.generator": "Ninja",
   "cmake.sourceDirectory": "${workspaceFolder}",
-  "vscode-neovim.logLevel": "warn",
   "editor.minimap.enabled": false,
   "workbench.editor.tabActionLocation": "left",
-  "extensions.experimental.affinity": {
-    "asvetliakov.vscode-neovim": 1
-  },
-  "vscode-neovim.logOutputToConsole": true,
-  "vscode-neovim.logPath": "~/.local/state/nvim/vscode/log",
-  "vscode-neovim.neovimExecutablePaths.linux": "/usr/bin/nvim",
   "dotenv.loadMode": "/home/igor/sheila/environment-setup-aarch64-poky-linux",
   "files.autoSave": "onWindowChange",
   "editor.fontFamily": "SourceCodePro",
@@ -385,4 +378,5 @@
   "python.terminal.activateEnvironment": true,
   "claudeCode.preferredLocation": "panel",
   "diffEditor.renderSideBySide": false,
+  "terminal.integrated.inheritEnv": false,
 }

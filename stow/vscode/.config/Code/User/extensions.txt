@@ -3,3 +3,5 @@ ms-python.vscode-pylance
 ms-python.debugpy
 ms-python.black-formatter
 ms-toolsai.jupyter
+vscodevim.vim
+vscode-icons-team.vscode-icons
