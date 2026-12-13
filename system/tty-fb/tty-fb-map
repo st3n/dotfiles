@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Pick the framebuffer that text consoles (VT3-6) are drawn on, by driver NAME (not fb number).
+
+Hybrid NVIDIA/AMD laptops: the AMD GPU owns fb0 and drives only the laptop panel, while the external
+monitor hangs off the NVIDIA GPU. With the lid closed, a TTY is then drawn on the invisible panel and the
+external monitor keeps a frozen frame. So: external monitor connected on the NVIDIA GPU -> map the consoles
+to the NVIDIA framebuffer, otherwise map them back to the AMD one.
+
+Run as root (needs /dev/fbN). `--dry-run` only prints the decision.
+"""
+import fcntl, glob, os, struct, sys
+
+FBIOPUT_CON2FBMAP = 0x4610
+CONSOLES = range(3, 7)      # never touch VT1 (greeter) or VT2 (graphical session)
+
+def fb_by_name(fragment):
+    for p in sorted(glob.glob('/sys/class/graphics/fb[0-9]*/name')):
+        if fragment in open(p).read().lower():
+            return int(p.split('/')[-2][2:])
+    return None
+
+def nvidia_external_connected():
+    # connectors on the NVIDIA card; skip internal panels
+    for st in glob.glob('/sys/class/drm/card*-*/status'):
+        conn = st.split('/')[-2]
+        if 'eDP' in conn or 'LVDS' in conn:
+            continue
+        dev = os.path.realpath(os.path.join(os.path.dirname(st), 'device', 'device', 'driver'))
+        if os.path.basename(dev) == 'nvidia' and open(st).read().strip() == 'connected':
+            return True
+    return False
+
+def main():
+    dry = '--dry-run' in sys.argv
+    nv, amd = fb_by_name('nvidia'), fb_by_name('amdgpu')
+    docked = nvidia_external_connected()
+    target = nv if (docked and nv is not None) else amd
+    print(f'nvidia fb={nv} amd fb={amd} external-on-nvidia={docked} -> consoles {list(CONSOLES)} to fb{target}')
+    if target is None or dry:
+        return 0 if target is not None else 1
+    fd = os.open(f'/dev/fb{target}', os.O_RDWR)
+    for vt in CONSOLES:
+        fcntl.ioctl(fd, FBIOPUT_CON2FBMAP, struct.pack('II', vt, target))
+    return 0
+
+sys.exit(main())

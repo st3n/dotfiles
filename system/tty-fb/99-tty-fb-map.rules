@@ -1,0 +1,2 @@
+# re-evaluate on DRM hotplug (monitor plugged/unplugged, panel enabled/disabled)
+ACTION=="change", SUBSYSTEM=="drm", ENV{HOTPLUG}=="1", RUN+="/usr/bin/systemctl --no-block start tty-fb-map.service"

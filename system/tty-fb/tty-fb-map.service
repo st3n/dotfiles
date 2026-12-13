@@ -1,0 +1,10 @@
+[Unit]
+Description=Map text consoles to the framebuffer of the GPU that drives the external monitor
+After=systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tty-fb-map
+
+[Install]
+WantedBy=multi-user.target
