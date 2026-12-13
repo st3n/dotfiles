@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Recover from stale frames / stranded workspaces / frozen bar without logging out.
+#  - disables the laptop panel if the lid is closed and an external monitor is attached
+#  - reloads config, forces a renderer reload, restarts waybar + wallpaper
+set -u
+lid_closed() { grep -qs closed /proc/acpi/button/lid/*/state; }
+[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || { echo "not inside a Hyprland session" >&2; exit 1; }
+
+hyprctl reload >/dev/null
+if lid_closed && [ "$(hyprctl monitors | grep -c '^Monitor')" -gt 1 ]; then
+  hyprctl keyword monitor "eDP-2, disable" >/dev/null && echo "lid closed: eDP-2 disabled"
+fi
+hyprctl dispatch forcerendererreload >/dev/null
+"$(dirname "$(readlink -f "$0")")/hypr-bar" waybar hyprpaper
+echo "--- monitors";   hyprctl monitors | grep -E '^Monitor|active workspace'
+echo "--- workspaces"; hyprctl workspaces | grep -E 'workspace ID'

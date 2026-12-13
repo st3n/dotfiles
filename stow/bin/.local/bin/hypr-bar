@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Restart the desktop shell pieces: waybar (default), or any of: waybar swaync hyprpaper hypridle
+# Usage: hypr-bar [name...]
+set -u
+[ $# -eq 0 ] && set -- waybar
+for p in "$@"; do
+  pkill -x "$p" 2>/dev/null
+  while pgrep -x "$p" >/dev/null; do sleep 0.1; done
+  setsid -f "$p" >/dev/null 2>&1
+  echo "restarted $p"
+done

@@ -41,7 +41,7 @@ NAMES = {'KC_NO': '', 'KC_TRNS': '▽', 'KC_BSPC': 'Bksp', 'KC_SPC': 'Space', 'K
 CUSTOM = {0: 'DPI+', 1: 'DPI-', 2: 'Snp DPI', 4: 'Sniper', 6: 'Scroll'}
 MOD = {'MOD_LCTL': 'Ctl', 'MOD_LALT': 'Alt', 'MOD_LSFT': 'Sft', 'MOD_LGUI': 'Sup', 'MOD_RCTL': 'Ctl', 'MOD_RALT': 'Alt'}
 
-MACRO_LABELS = {'{KC_LALT,KC_F4}': 'Alt+F4',
+MACRO_LABELS = {'{KC_LALT,KC_F4}': 'Alt+F4', '{KC_LCTL,KC_LALT,KC_F3}': 'TTY3', '{KC_LCTL,KC_LALT,KC_F2}': 'GUI',
                 '{KC_LCTL,KC_C}{150}{KC_UP}{KC_ENT}': 'Rerun', '{KC_ESC}:w{KC_ENT}': 'vim :w', 'sudo !!{KC_ENT}': 'sudo!!'}
 def macro_label(n):
     t = macros[n] if n < len(macros) else ''
@@ -102,6 +102,7 @@ legend = [('Super', 'mauve'), ('layer key', 'green'), ('mods', 'blue'), ('macro 
           ('mouse', 'yellow'), ('RESET', 'red'), ('▽ passes through to the layer below', 'dim')]
 print('  ' + '  '.join(paint(t, c) for t, c in legend))
 DESC = {'Alt+F4': 'close window (Alt+F4)',
+        'TTY3': 'switch to text console 3 (Ctrl+Alt+F3)', 'GUI': 'back to the graphical session on VT2 (Ctrl+Alt+F2)',
         'Rerun': 'Ctrl+C, then Up + Enter: stop and re-run the last command', 'vim :w': 'Esc, :w, Enter: save in vim/nvim',
         'sudo!!': 'types "sudo !!" + Enter: re-run last command as root'}
 if only in (None, 1, 2):

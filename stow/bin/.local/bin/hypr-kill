@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Force-kill a frozen window. Default: the focused one. With "pick": choose from a list (fzf).
+# Usage: hypr-kill [pick]
+set -u
+if [ "${1:-}" = pick ]; then
+  line=$(hyprctl clients -j | jq -r '.[] | "\(.pid)\t\(.class)\t\(.title)"' | fzf --prompt='kill -9 > ') || exit 0
+  pid=${line%%$'\t'*}
+else
+  pid=$(hyprctl activewindow -j | jq -r '.pid // empty')
+fi
+[ -n "$pid" ] || { echo "no window" >&2; exit 1; }
+kill -9 "$pid" && echo "killed $pid"

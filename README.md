@@ -143,6 +143,18 @@ Follows <https://wiki.hypr.land/0.45.0/Nvidia/>. Things that bit us:
   `chrome-flags.conf`). A crashed GPU process shows up as `use-gl=disabled` / `gpu-recent-crash-count>0`
   in `pgrep -af type=gpu-process`; kill stale Chrome with `pkill -x chrome` (not `-f google-chrome`).
 
+### Recovery scripts (`~/.local/bin`)
+
+| Command | Use |
+|---|---|
+| `hypr-recover` | stale frames / stranded workspaces: reload, disable closed-lid panel, repaint, restart waybar + hyprpaper |
+| `hypr-bar [name...]` | restart waybar (default), swaync, hyprpaper or hypridle |
+| `hypr-kill [pick]` | `kill -9` the focused (or picked) frozen window |
+| `hypr-diag` | print monitors, workspaces, windows, lid state and recent log errors |
+
+The panel is disabled on every config reload while the lid is closed and an external monitor is attached
+(an `exec =` line in `hyprland.conf`); VS Code always opens on workspace 5 (Super + T).
+
 ## Charybdis Mini keyboard
 
 The VIA layout is `stow/charybdis/.config/charybdis/layout.json` (load it in VIA > Save + Load).
@@ -156,7 +168,7 @@ The VIA layout is `stow/charybdis/.config/charybdis/layout.json` (load it in VIA
 ```
 
 Layer 1 (hold left thumb): numbers, ``- = [ ] \ ' ` ``, plus **dev macros** on the left hand. Layer 2 (hold
-right thumb): arrows, Home/End/PgUp/PgDn, media, brightness, an Alt+F4 macro, and the
+right thumb): arrows, Home/End/PgUp/PgDn, media, brightness, Alt+F4 / TTY3 / GUI macros, and the
 **screenshot key**. Layer 3 (hold Z or /): mouse buttons, DPI/sniper/scroll, F1-F12, Reset.
 Super/Ctrl/Alt/Shift pass through every layer. Tap-hold keys (`Ctrl/Esc`, `Alt/Tab`): hold a touch
 longer if a fast chord types Esc/Tab instead.
@@ -179,7 +191,9 @@ better done with shell aliases than with firmware macros, and never store secret
 | X | `sudo !!` + Enter: re-run the last command as root |
 | B | Esc, `:w`, Enter: save in vim/nvim |
 
-Layer 2 (left hand, top row) keeps only the Alt+F4 macro (terminal copy/paste/zoom macros were removed).
+Layer 2 (left hand, top row): Alt+F4, **TTY3** (Ctrl+Alt+F3, rescue console) and **GUI** (Ctrl+Alt+F2, back to the
+graphical session, which lives on VT2 under GDM). From a TTY run `hyprctl --instance 0 dispatch exec hypr-recover`.
+Terminal copy/paste/zoom macros were removed.
 
 ### Applying a layout without the VIA app
 

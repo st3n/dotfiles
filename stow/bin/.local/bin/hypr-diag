@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Dump the state needed to debug a Hyprland hang/glitch: monitors, workspaces, windows, lid, recent errors.
+set -u
+echo "== lid";        cat /proc/acpi/button/lid/*/state 2>/dev/null
+echo "== monitors";   hyprctl monitors | grep -E '^Monitor|active workspace|disabled'
+echo "== workspaces"; hyprctl workspaces | grep -E 'workspace ID|windows'
+echo "== windows";    hyprctl clients -j | jq -r '.[] | "ws\(.workspace.id) mon\(.monitor) \(.class) | \(.title)"'
+echo "== config errors"; hyprctl configerrors
+echo "== bar";        pgrep -a waybar || echo "waybar NOT running"
+echo "== recent log errors"
+grep -E 'ERR|CRIT' "$(ls -td "${XDG_RUNTIME_DIR:-/run/user/$UID}"/hypr/*/ | head -1)hyprland.log" | grep -v aquamarine | tail -15
