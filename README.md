@@ -149,11 +149,26 @@ Follows <https://wiki.hypr.land/0.45.0/Nvidia/>. Things that bit us:
 |---|---|
 | `hypr-recover` | stale frames / stranded workspaces: reload, disable closed-lid panel, repaint, restart waybar + hyprpaper |
 | `hypr-bar [name...]` | restart waybar (default), swaync, hyprpaper or hypridle |
-| `hypr-kill [pick]` | `kill -9` the focused (or picked) frozen window |
+| `hypr-kill [pick]` | `kill -9` the focused (or picked) frozen window; bound to **Super + Shift + X** |
 | `hypr-diag` | print monitors, workspaces, windows, lid state and recent log errors |
+| `rescue` | from a TTY: asks the running Hyprland to run `hypr-recover` (see below) |
 
 The panel is disabled on every config reload while the lid is closed and an external monitor is attached
 (an `exec =` line in `hyprland.conf`); VS Code always opens on workspace 5 (Super + T).
+
+**Rescue flow when the GUI is glitched or frozen**
+
+1. Try in place first: `Super + Shift + X` kills a frozen window; `hypr-recover` fixes stale frames / a dead bar.
+2. Otherwise switch to a text console with the **TTY3** macro (Ctrl+Alt+F3) and log in.
+3. Run `rescue` (wraps `hyprctl --instance 0 dispatch exec hypr-recover`).
+4. Return with the **GUI** macro (Ctrl+Alt+F2); the graphical session lives on VT2.
+
+**Text consoles on a hybrid GPU.** The AMD iGPU owns `fb0` and drives only the laptop panel, while the external
+monitor hangs off the NVIDIA GPU, so with the lid closed a TTY used to draw on the dark panel and the monitor
+kept a frozen frame. `system/tty-fb/` fixes that by driver name, not fb number: `tty-fb-map` maps VT3-6 to the
+NVIDIA framebuffer when an external monitor is connected on it, else back to AMD. It runs at boot and on every DRM
+hotplug (systemd unit + udev rule). Install once with `sudo system/tty-fb/install.sh`; check with
+`journalctl -u tty-fb-map`. Do not also set `fbcon=map:N` in GRUB. It would fight this mapping.
 
 ## Charybdis Mini keyboard
 
@@ -192,7 +207,7 @@ better done with shell aliases than with firmware macros, and never store secret
 | B | Esc, `:w`, Enter: save in vim/nvim |
 
 Layer 2 (left hand, top row): Alt+F4, **TTY3** (Ctrl+Alt+F3, rescue console) and **GUI** (Ctrl+Alt+F2, back to the
-graphical session, which lives on VT2 under GDM). From a TTY run `hyprctl --instance 0 dispatch exec hypr-recover`.
+graphical session, which lives on VT2 under GDM). From a TTY run `rescue`.
 Terminal copy/paste/zoom macros were removed.
 
 ### Applying a layout without the VIA app
