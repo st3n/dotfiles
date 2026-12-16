@@ -1,16 +1,45 @@
 #!/usr/bin/env bash
-# Recover from stale frames / stranded workspaces / frozen bar without logging out.
-#  - disables the laptop panel if the lid is closed and an external monitor is attached
-#  - reloads config, forces a renderer reload, restarts waybar + wallpaper
+# Recover the CURRENT session in place (bound to Super+Z, also the lid-open and resume hook).
+#   hypr-recover            full recovery (default)
+#   hypr-recover quiet      same, no notification
+#   hypr-recover unlock     (from a TTY) release a hung/crashed hyprlock
+# Steps: reload config -> reset stuck submap -> lid/panel fix -> repaint -> restart the shell
+# (waybar always, wallpaper/notifications/idle if missing) -> re-apply window rules.
 set -u
-lid_closed() { grep -qs closed /proc/acpi/button/lid/*/state; }
-[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || { echo "not inside a Hyprland session" >&2; exit 1; }
+. "$(dirname "$(readlink -f "$0")")/hypr-common"
+hypr_find_instance || { echo "no running Hyprland instance" >&2; exit 1; }
+here=$(dirname "$(readlink -f "$0")")
+
+if [ "${1:-}" = unlock ]; then
+  pkill -USR1 -x hyprlock && say "sent unlock to hyprlock" || say "hyprlock not running"
+  exit 0
+fi
+
+# one recovery at a time: rapid Super+Z presses must not spawn several waybars
+exec 9>"$XDG_RUNTIME_DIR/hypr-recover.lock"
+flock -n 9 || { say "recovery already running"; exit 0; }
 
 hyprctl reload >/dev/null
-if lid_closed && [ "$(hyprctl monitors | grep -c '^Monitor')" -gt 1 ]; then
-  hyprctl keyword monitor "eDP-2, disable" >/dev/null && echo "lid closed: eDP-2 disabled"
+hyprctl dispatch submap reset >/dev/null
+
+# external monitor + closed lid -> panel off (re-enabled by the reload above); lid open -> make sure it is on
+if lid_closed && [ "$(mon_count)" -gt 1 ]; then
+  hyprctl keyword monitor "eDP-2, disable" >/dev/null && say "lid closed: eDP-2 disabled"
 fi
+hyprctl dispatch dpms on >/dev/null
 hyprctl dispatch forcerendererreload >/dev/null
-"$(dirname "$(readlink -f "$0")")/hypr-bar" waybar hyprpaper
-echo "--- monitors";   hyprctl monitors | grep -E '^Monitor|active workspace'
-echo "--- workspaces"; hyprctl workspaces | grep -E 'workspace ID'
+
+# wait until the compositor reports at least one monitor, so waybar does not start on an empty layout
+for _ in $(seq 1 30); do [ "$(mon_count)" -ge 1 ] && break; sleep 0.2; done
+
+# waybar: always restarted (its workspace dots go stale after reload/resume/hotplug)
+restart_proc waybar waybar
+start_proc hyprpaper hyprpaper
+pgrep -x hyprpaper >/dev/null && hyprctl hyprpaper reload >/dev/null 2>&1
+start_proc swaync swaync
+start_proc hypridle hypridle
+setsid -f "$here/hypr-rules" >/dev/null 2>&1 9>&-   # single-instance via flock
+
+say "--- monitors";   hyprctl monitors | grep -E '^Monitor|active workspace'
+say "--- workspaces"; hyprctl workspaces | grep -E 'workspace ID'
+[ "${1:-}" = quiet ] || note "Hyprland" "session recovered"

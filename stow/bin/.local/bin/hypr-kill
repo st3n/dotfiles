@@ -2,6 +2,8 @@
 # Force-kill a frozen window. Default: the focused one. With "pick": choose from a list (fzf).
 # Usage: hypr-kill [pick]
 set -u
+. "$(dirname "$(readlink -f "$0")")/hypr-common"
+hypr_find_instance || { echo "no running Hyprland instance" >&2; exit 1; }
 if [ "${1:-}" = pick ]; then
   line=$(hyprctl clients -j | jq -r '.[] | "\(.pid)\t\(.class)\t\(.title)"' | fzf --prompt='kill -9 > ') || exit 0
   pid=${line%%$'\t'*}

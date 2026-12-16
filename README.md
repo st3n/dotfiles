@@ -147,14 +147,16 @@ Follows <https://wiki.hypr.land/0.45.0/Nvidia/>. Things that bit us:
 
 | Command | Use |
 |---|---|
-| `hypr-recover` | stale frames / stranded workspaces: reload, disable closed-lid panel, repaint, restart waybar + hyprpaper |
+| `hypr-recover` | full in-place recovery, bound to **Super + Z** (also runs on lid-open and after resume): reload, reset stuck submap, closed-lid panel off, repaint, restart waybar, start hyprpaper/swaync/hypridle/hypr-rules if dead. `hypr-recover unlock` releases a hung hyprlock |
+| `hypr-reload` | alias of `hypr-recover` (used by the lid-open bind) |
+| `hypr-rules` | event daemon (exec-once) that moves VS Code to workspace 5 once its class is known (Electron sets it late, so the static rule alone was flaky) |
 | `hypr-bar [name...]` | restart waybar (default), swaync, hyprpaper or hypridle |
 | `hypr-kill [pick]` | `kill -9` the focused (or picked) frozen window; bound to **Super + Shift + X** |
 | `hypr-diag` | print monitors, workspaces, windows, lid state and recent log errors |
-| `rescue` | from a TTY: asks the running Hyprland to run `hypr-recover` (see below) |
+| `rescue [unlock]` | from a TTY: asks the running Hyprland to run `hypr-recover`; `rescue unlock` frees a login screen that rejects input (see below) |
 
 The panel is disabled on every config reload while the lid is closed and an external monitor is attached
-(an `exec =` line in `hyprland.conf`); VS Code always opens on workspace 5 (Super + T).
+(an `exec =` line in `hyprland.conf`); VS Code always opens on workspace 5 (Super + T). Workspaces 1-5 are persistent Hyprland workspace rules (not waybar `persistent-workspaces`, which drew 5 dots per monitor).
 
 **Rescue flow when the GUI is glitched or frozen**
 

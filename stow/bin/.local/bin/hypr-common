@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Shared helpers for the hypr-* scripts. Source it: . "$(dirname "$(readlink -f "$0")")/hypr-common"
+# Makes hyprctl work from anywhere (TTY, ssh, stale env): picks the LIVE instance, not a stale signature.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+hypr_find_instance() {
+  local d sig
+  # prefer the signature in our env if its socket still answers
+  if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock" ] \
+     && hyprctl version >/dev/null 2>&1; then return 0; fi
+  for d in $(ls -td "$XDG_RUNTIME_DIR"/hypr/*/ 2>/dev/null); do
+    sig=$(basename "$d")
+    [ -S "$d/.socket.sock" ] || continue
+    if HYPRLAND_INSTANCE_SIGNATURE=$sig hyprctl version >/dev/null 2>&1; then
+      export HYPRLAND_INSTANCE_SIGNATURE=$sig; return 0
+    fi
+  done
+  return 1
+}
+
+lid_closed()   { grep -qs closed /proc/acpi/button/lid/*/state; }
+mon_count()    { hyprctl monitors -j 2>/dev/null | jq 'length'; }
+say()          { printf '%s\n' "$*"; }
+note()         { command -v notify-send >/dev/null && notify-send -a hypr -t 2500 "$@" 2>/dev/null; return 0; }
+
+# start_proc <name> [cmd...]: start detached unless a process called <name> runs. restart_proc likewise.
+start_proc()   { local n=$1; shift; [ $# -eq 0 ] && set -- "$n"; pgrep -x "$n" >/dev/null || setsid -f "$@" >/dev/null 2>&1 9>&- 8>&-; }
+restart_proc() {
+  local name=$1; shift; [ $# -eq 0 ] && set -- "$name"
+  pkill -x "$name" 2>/dev/null
+  local i=0; while pgrep -x "$name" >/dev/null && [ $i -lt 50 ]; do sleep 0.1; i=$((i+1)); done
+  pgrep -x "$name" >/dev/null && pkill -9 -x "$name" 2>/dev/null
+  setsid -f "$@" >/dev/null 2>&1 9>&- 8>&-
+}

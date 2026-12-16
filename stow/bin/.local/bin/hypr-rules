@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Window placement that static windowrules miss. Electron apps (VS Code) map with an EMPTY class and set it
+# a moment later, so `windowrule = workspace 5, match:class ...` is flaky. This listens to Hyprland events
+# and moves the window once its class is known. Started from hyprland.conf (exec-once) and by hypr-recover.
+set -u
+. "$(dirname "$(readlink -f "$0")")/hypr-common"
+hypr_find_instance || exit 1
+exec 8>"$XDG_RUNTIME_DIR/hypr-rules.lock"; flock -n 8 || exit 0
+
+declare -A RULES=( ['code']=5 ['com.microsoft.VSCode']=5 ['Code']=5 )
+declare -A DONE=()
+
+place() { # addr class
+  local ws=${RULES[$2]:-}; [ -n "$ws" ] || return 0
+  [ -n "${DONE[$1]:-}" ] && return 0
+  DONE[$1]=1
+  hyprctl dispatch movetoworkspacesilent "$ws,address:0x$1" >/dev/null
+}
+sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+socat -U - "UNIX-CONNECT:$sock" | while IFS= read -r line; do
+  case $line in
+    openwindow\>\>*)  IFS=',' read -r addr ws cls _ <<<"${line#openwindow>>}"; place "$addr" "$cls" ;;
+    windowtitlev2\>\>*) IFS=',' read -r addr _ <<<"${line#windowtitlev2>>}"
+        cls=$(hyprctl clients -j | jq -r --arg a "0x$addr" '.[]|select(.address==$a)|.class'); place "$addr" "${cls:-}" ;;
+    closewindow\>\>*) unset 'DONE[${line#closewindow>>}]' ;;
+  esac
+done

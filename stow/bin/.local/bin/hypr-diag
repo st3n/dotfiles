@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Dump the state needed to debug a Hyprland hang/glitch: monitors, workspaces, windows, lid, recent errors.
 set -u
+. "$(dirname "$(readlink -f "$0")")/hypr-common"
+hypr_find_instance || { echo "no running Hyprland instance" >&2; exit 1; }
 echo "== lid";        cat /proc/acpi/button/lid/*/state 2>/dev/null
 echo "== monitors";   hyprctl monitors | grep -E '^Monitor|active workspace|disabled'
 echo "== workspaces"; hyprctl workspaces | grep -E 'workspace ID|windows'
 echo "== windows";    hyprctl clients -j | jq -r '.[] | "ws\(.workspace.id) mon\(.monitor) \(.class) | \(.title)"'
 echo "== config errors"; hyprctl configerrors
-echo "== bar";        pgrep -a waybar || echo "waybar NOT running"
+echo "== shell";      for p in waybar hyprpaper swaync hypridle; do pgrep -x $p >/dev/null && echo "$p ok" || echo "$p NOT running"; done; pgrep -f "bash .*/hypr-rules" >/dev/null && echo "hypr-rules ok" || echo "hypr-rules NOT running"; echo "waybar count: $(pgrep -cx waybar)"
 echo "== recent log errors"
-grep -E 'ERR|CRIT' "$(ls -td "${XDG_RUNTIME_DIR:-/run/user/$UID}"/hypr/*/ | head -1)hyprland.log" | grep -v aquamarine | tail -15
+grep -E 'ERR|CRIT' "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.log" | grep -v aquamarine | tail -15

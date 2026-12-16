@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Run from a TTY (Ctrl+Alt+F3) to fix a glitched/frozen Hyprland session, then press Ctrl+Alt+F2 to go back.
-# Works from anywhere: asks the running Hyprland instance to execute hypr-recover with absolute path.
+# Run from a TTY (Ctrl+Alt+F3) to fix a glitched/frozen Hyprland session, then Ctrl+Alt+F2 to go back.
+#   rescue          ask the running Hyprland to run hypr-recover
+#   rescue unlock   release a crashed/hung hyprlock (login screen not accepting the password)
 set -u
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-exec hyprctl --instance 0 dispatch exec "$(dirname "$(readlink -f "$0")")/hypr-recover"
+here=$(dirname "$(readlink -f "$0")")
+. "$here/hypr-common"
+hypr_find_instance || { echo "no running Hyprland instance" >&2; exit 1; }
+if [ "${1:-}" = unlock ]; then exec "$here/hypr-recover" unlock; fi
+exec hyprctl dispatch exec "$here/hypr-recover"

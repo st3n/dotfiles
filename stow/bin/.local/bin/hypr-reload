@@ -1,7 +1,3 @@
-#!/bin/sh
-# Reload Hyprland config, then restart waybar: a bare reload leaves the
-# hyprland/workspaces dots broken (stale persistent-workspace state).
-hyprctl reload
-pkill -x waybar
-while pgrep -x waybar >/dev/null; do sleep 0.1; done
-setsid -f waybar >/dev/null 2>&1
+#!/usr/bin/env bash
+# Super+Z / lid-open entry point: full in-place recovery (see hypr-recover).
+exec "$(dirname "$(readlink -f "$0")")/hypr-recover" "$@"
