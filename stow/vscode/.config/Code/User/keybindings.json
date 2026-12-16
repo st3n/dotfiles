@@ -1,170 +1,25 @@
 [
-  {
-    "key": "ctrl+capslock ctrl+o",
-    "command": "workbench.action.navigateBack",
-    "when": "canNavigateBack"
-  },
-  {
-    "key": "ctrl+capslock ctrl+]",
-    "command": "editor.action.revealDefinition",
-    "when": "editorHasDefinitionProvider && editorTextFocus && !isInEmbeddedEditor"
-  },
-  {
-    "key": "ctrl+shift+capslock ctrl+shift+z",
-    "command": "redo"
-  },
-  {
-    "key": "ctrl+shift+z",
-    "command": "-redo"
-  },
-  {
-    "key": "shift+k",
-    //"commands": ["editor.action.showDefinitionPreviewHover"]
-    "command": "editor.action.showHover",
-    "when": "neovim.init && neovim.mode ==-normal && editor.editorTextFocus && editorHoverVisible"
-  },
-  {
-    "command": "vscode-neovim.compositeEscape2",
-    "key": "k",
-    "when": "neovim.mode == insert && editorTextFocus",
-    "args": "k"
-  },
-  // Navigation
-  {
-    "key": "ctrl-h",
-    "command": "workbench.action.navigateLeft"
-  },
-  {
-    "key": "ctrl-l",
-    "command": "workbench.action.navigateRight"
-  },
-  {
-    "key": "ctrl-k",
-    "command": "workbench.action.navigateUp"
-  },
-  {
-    "key": "ctrl-j",
-    "command": "workbench.action.navigateDown"
-  },
-  {
-    "key": "space ,",
-    "command": "workbench.action.showAllEditors",
-    "when": "vim.mode == 'Normal' && (editorTextFocus || !inputFocus)"
-  },
-  {
-    "key": "space e",
-    "command": "runCommands",
-    "args": {
-      "commands": [
-        "workbench.action.toggleSidebarVisibility",
-        "workbench.files.action.focusFilesExplorer"
-      ]
-    },
-    "when": "vim.mode == 'Normal' && (editorTextFocus || !inputFocus) && !sideBarFocus"
-  },
-  {
-    "key": "space e",
-    "command": "runCommands",
-    "args": {
-      "commands": [
-        "workbench.action.toggleSidebarVisibility",
-        "workbench.action.focusActiveEditorGroup"
-      ]
-    },
-    "when": "sideBarFocus && !inputFocus"
-  },
-  {
-    "key": "space e",
-    "when": "vim.mode == 'Normal' && editorTextFocus && foldersViewVisible",
-    "command": "workbench.action.toggleSidebarVisibility"
-  },
-  {
-    "key": "tab",
-    "command": "workbench.action.nextEditorInGroup",
-    "when": "(vim.mode == 'Normal' || vim.mode == 'Visual') && (editorTextFocus || !inputFocus)"
-  },
-  {
-    "key": "shift-tab",
-    "command": "workbench.action.previousEditorInGroup",
-    "when": "(vim.mode == 'Normal' || vim.mode == 'Visual') && (editorTextFocus || !inputFocus)"
-  },
-  // Coding
-  {
-    "key": "shift-j",
-    "command": "editor.action.moveLinesDownAction",
-    "when": "vim.mode == 'VisualLine' && editorTextFocus"
-  },
-  {
-    "key": "shift-k",
-    "command": "editor.action.moveLinesUpAction",
-    "when": "vim.mode == 'VisualLine' && editorTextFocus"
-  },
-  {
-    "key": "shift-k",
-    "command": "editor.action.showHover",
-    "when": "vim.mode == 'Normal' && editorTextFocus"
-  },
-  {
-    "key": "space c a",
-    "command": "editor.action.codeAction",
-    "when": "vim.mode == 'Normal' && editorTextFocus"
-  },
-  {
-    "key": "space c r",
-    "command": "editor.action.rename",
-    "when": "vim.mode == 'Normal' && editorTextFocus"
-  },
-  {
-    "key": "space c s",
-    "command": "workbench.action.gotoSymbol",
-    "when": "vim.mode == 'Normal' && editorTextFocus"
-  },
-  {
-    "key": "space b d",
-    "command": "workbench.action.closeActiveEditor",
-    "when": "vim.mode == 'Normal' && editorTextFocus"
-  },
-  {
-    "key": "space space",
-    "command": "workbench.action.quickOpen",
-    "when": "vim.mode == 'Normal' && (editorTextFocus || !inputFocus)"
-  },
-  {
-    "key": "space g d",
-    "command": "editor.action.revealDefinition",
-    "when": "vim.mode == 'Normal' && editorTextFocus"
-  },
-  {
-    "key": "space g r",
-    "command": "editor.action.goToReferences",
-    "when": "vim.mode == 'Normal' && editorTextFocus"
-  },
-  {
-    "key": "space g i",
-    "command": "editor.action.goToImplementation",
-    "when": "vim.mode == 'Normal' && editorTextFocus"
-  },
-  {
-    "key": "space s g",
-    "command": "workbench.action.findInFiles",
-    "when": "vim.mode == 'Normal' && (editorTextFocus || !inputFocus)"
-  },
-  {
-    "key": "space g g",
-    "command": "runCommands",
-    "when": "vim.mode == 'Normal' && (editorTextFocus || !inputFocus)",
-    "args": {
-      "commands": [
-        "workbench.view.scm",
-        "workbench.scm.focus"
-      ]
-    }
-  },
-  {
-    "key": "ctrl-n",
-    "command": "editor.action.addSelectionToNextFindMatch",
-    "when": "(vim.mode == 'Normal' || vim.mode == 'Visual') && (editorTextFocus || !inputFocus)"
-  },
+  // Valid VS Code key syntax uses "+" (ctrl+h), never "-" (ctrl-h): invalid entries are silently ignored.
+  // Vim leader mappings (space ...) live in settings.json (vim.leader / vim.normalModeKeyBindingsNonRecursive),
+  // because vscodevim handles those; keybindings here only cover things vscodevim does not.
+
+  // Navigate between editor groups / sidebar / panel (works in every vim mode)
+  { "key": "ctrl+h", "command": "workbench.action.navigateLeft",  "when": "!terminalFocus" },
+  { "key": "ctrl+l", "command": "workbench.action.navigateRight", "when": "!terminalFocus" },
+  { "key": "ctrl+k", "command": "workbench.action.navigateUp",    "when": "!terminalFocus && !suggestWidgetVisible && !inQuickOpen" },
+  { "key": "ctrl+j", "command": "workbench.action.navigateDown",  "when": "!terminalFocus && !suggestWidgetVisible && !inQuickOpen" },
+
+  // Tabs
+  { "key": "tab",       "command": "workbench.action.nextEditorInGroup",     "when": "editorTextFocus && (vim.mode == 'Normal' || vim.mode == 'Visual')" },
+  { "key": "shift+tab", "command": "workbench.action.previousEditorInGroup", "when": "editorTextFocus && (vim.mode == 'Normal' || vim.mode == 'Visual')" },
+
+  // Move selected lines
+  { "key": "shift+j", "command": "editor.action.moveLinesDownAction", "when": "editorTextFocus && vim.mode == 'VisualLine'" },
+  { "key": "shift+k", "command": "editor.action.moveLinesUpAction",   "when": "editorTextFocus && vim.mode == 'VisualLine'" },
+
+  // Multi-cursor
+  { "key": "ctrl+n", "command": "editor.action.addSelectionToNextFindMatch", "when": "editorTextFocus && (vim.mode == 'Normal' || vim.mode == 'Visual')" },
+
   // File Explorer
   {
     "key": "r",
@@ -197,7 +52,7 @@
     "when": "filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !explorerResourceReadonly && !inputFocus"
   },
   {
-    "key": "shift-a",
+    "key": "shift+a",
     "command": "explorer.newFolder",
     "when": "filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !explorerResourceReadonly && !inputFocus"
   },
@@ -207,7 +62,7 @@
     "when": "filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !explorerResourceReadonly && !inputFocus"
   },
   {
-    "key": "shift-s",
+    "key": "shift+s",
     "command": "runCommands",
     "when": "filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !explorerResourceReadonly && !inputFocus",
     "args": {
