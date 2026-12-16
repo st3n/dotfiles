@@ -16,7 +16,7 @@ export FZF_DEFAULT_COMMAND="$FZF_FD --type f --type l --hidden -I $FD_OPTIONS"
 export FZF_DEFAULT_OPTS='
 --height 80% --border --multi --inline-info --ansi
 --preview-window="right:hidden:wrap"
---bind "ctrl-o:execute(nvim {} || less -f {}),ctrl-p:toggle-preview,ctrl-d:half-page-down,ctrl-u:half-page-up,ctrl-a:select-all+accept,ctrl-y:execute-silent(echo {+} | pbcopy)"
+--bind "ctrl-o:execute(${XDG_CONFIG_HOME:-$HOME/.config}/fzf/open.sh {}),ctrl-p:toggle-preview,ctrl-d:half-page-down,ctrl-u:half-page-up,ctrl-a:select-all+accept,ctrl-y:execute-silent(echo {+} | pbcopy)"
 '" --preview '$FZF_PREVIEW_CMD'"
 
 # CTRL-T (preview comes from FZF_DEFAULT_OPTS; ? or ctrl-p toggles it)
