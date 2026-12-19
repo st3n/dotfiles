@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Disable the laptop panel when an external monitor is plugged in while the lid is closed
+# (the lid switch bind only fires on the close event, so a later hotplug left eDP-2 enabled and
+# stranded workspaces 1-5 on an invisible screen).
+sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+socat -U - "UNIX-CONNECT:$sock" | while IFS= read -r line; do
+  case "$line" in
+    monitoradded*)
+      sleep 1
+      if grep -q closed /proc/acpi/button/lid/*/state && [ "$(hyprctl monitors | grep -c '^Monitor')" -gt 1 ]; then
+        hyprctl keyword monitor "eDP-2, disable"
+      fi ;;
+  esac
+done
