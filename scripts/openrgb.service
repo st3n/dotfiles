@@ -1,0 +1,14 @@
+[Unit]
+Description=OpenRGB control
+
+[Service]
+Type=oneshot
+#If you didn't add your i2c-dev & i2c-piix4 modules to /etc/modules-load.d/ this line should also work
+#ExecStartPre=/usr/sbin/modprobe i2c-dev && /usr/sbin/modprobe i2c-piix4 && /bin/sleep 5
+ExecStart=/usr/bin/openrgb -p blue.orp
+WorkingDirectory=/home/igor/.config/OpenRGB
+User=igor
+
+[Install]
+WantedBy=multi-user.target
+

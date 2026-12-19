@@ -1,6 +1,5 @@
 alias vim='nvim'
 alias vi='nvim'
-#alias fd='fdfind'
 
 alias zshconfig="vim ~/.zshrc"
 alias ohmyzsh="vim ~/.oh-my-zsh"
@@ -38,11 +37,10 @@ alias glinfo='glxinfo | grep -e OpenGL.vendor -e OpenGL.renderer'
 # List only directories
 
 alias makectags='ctags -R --c++-kinds=+p --fields=+iaS --extras=+q /usr/include'
-alias fd='fdfind'
 alias bat='batcat' # if your system only has batcat
 
+alias makectags='ctags -R --c++-kinds=+p --fields=+iaS --extra=+q /usr/include'
 alias lsd='ls -l | grep "^d"'
-
 # Eza
 alias l="eza -l --icons --git -a"
 alias lt="eza --tree --level=2 --long --icons --git"
@@ -50,3 +48,6 @@ alias ltree="eza --tree --level=2  --icons --git"
 alias ll='eza -bghHlS'
 
 alias dut="du -h --max-depth=3 . 2>/dev/null | sort -h | tail -n 5"
+alias arduino-ide='~/bin/arduino-ide_2.3.7_Linux_64bit/arduino-ide'
+alias stm32cubemx='/opt/st/STM32CubeMX/STM32CubeMX'
+alias stm32cubeide='/opt/st/stm32cubeide_2.0.0/stm32cubeide_wayland'

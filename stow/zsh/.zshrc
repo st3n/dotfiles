@@ -3,6 +3,7 @@
 export PATH="$PATH:$HOME/bin:$HOME/.local/bin:/usr/local/bin:/opt/nvim-linux-x86_64/bin:$HOME/balena/bin:/usr/local/go/bin"
 export PATH=$HOME/.cargo/bin:$HOME/scripts/:$PATH
 export PATH="/opt/Qt/6.9.3/gcc_64/bin:$PATH"
+export PATH="$PATH:$HOME/.arduino15/packages/arduino/tools/avr-gcc/7.3.0-atmel3.6.1-arduino7/bin"
 export Qt6_ROOT="/opt/Qt/6.9.3/gcc_64"
 export ARCHFLAGS="-arch $(uname -m)"
 export AWS_PROFILE=admin
@@ -271,3 +272,11 @@ else
 fi
 unset __mamba_setup
 # <<< mamba initialize <<<
+
+# bun completions
+[ -s "/home/igor/.bun/_bun" ] && source "/home/igor/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+export PATH="$PATH:$(go env GOPATH)/bin"
