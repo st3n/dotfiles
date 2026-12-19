@@ -1,24 +1,40 @@
+ # Work GitHub (default)
 Host github.com
-	ControlMaster auto
-	ControlPersist 120
-	HostName github.com
-       User git
-       IdentityFile ~/.ssh/github_beast
-       AddKeysToAgent yes
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/pro-esupplies
+    IdentitiesOnly yes
+
+# Personal GitHub
+Host github-personal
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/ed25519-personal
+    IdentitiesOnly yes
 
 Host *
-	# Always use SSH2.
-	Protocol 2
+    # Always use SSH2.
+    Protocol 2
 
-	# Use a shared channel for all sessions to the same host,
-	# instead of always opening a new one. This leads to much
-	# quicker connection times.
-	ControlMaster auto
-	ControlPath ~/.ssh/control/%r@%h:%p
-	ControlPersist 1800
+    # Use a shared channel for all sessions to the same host,
+    # instead of always opening a new one. This leads to much
+    # quicker connection times.
+    User git
+    AddKeysToAgent yes
+    IdentitiesOnly yes
+    ControlMaster auto
+    ControlPath ~/.ssh/control/%r@%n:%p
+    ControlPersist 1800
 
-	# also this stuff
-	Compression yes
-	TCPKeepAlive yes
-	ServerAliveInterval 20
-	ServerAliveCountMax 10
+    # also this stuff
+    Compression yes
+    TCPKeepAlive yes
+    ServerAliveInterval 20
+    ServerAliveCountMax 10
+
+Host 192.168.1.*
+    IdentityFile ~/.ssh/nasa_rsa
+    IdentitiesOnly yes
+    StrictHostKeyChecking no
+    UserKnownHostsFile=/dev/null
+    LogLevel ERROR

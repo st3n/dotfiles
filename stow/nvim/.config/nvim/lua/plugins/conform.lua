@@ -2,7 +2,10 @@ return {
   "stevearc/conform.nvim",
   opts = {
     formatters_by_ft = {
-      yaml = { "yamlfmt" },
+      yaml = { "yamlfmt" }, -- Replace default with K8s-friendly formatter
+      cpp = { "clang-format" },
+      c = { "clang-format" },
+      arduino = { "clang-format" },
       -- Add bitbake here
       bitbake = { "bitbake_format" },
     },

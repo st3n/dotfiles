@@ -66,3 +66,4 @@ keymap.set("n", "<leader>se", "<C-w>=", { desc = "Make splits equal size" })
 -- keymap.set("n", "<leader>ru", function()
 --   require("plugins.refencer").ReferencerUpdate()
 -- end)
+-- -- Override gd for LSP go-to-definition
