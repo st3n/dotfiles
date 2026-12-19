@@ -18,7 +18,7 @@ sudo apt-get install -y libnvidia-egl-wayland1 nvidia-vaapi-driver
 want="hyprland hyprlock hypridle hyprpaper waybar fuzzel mako-notifier grim slurp wl-clipboard cliphist
 brightnessctl playerctl pavucontrol network-manager-gnome polkit-kde-agent-1
 xdg-desktop-portal-hyprland xdg-desktop-portal-gtk qt6-wayland vainfo mesa-va-drivers pipewire wireplumber
-fonts-font-awesome xwayland nwg-look blueman gnome-keyring libsecret-tools
+fonts-font-awesome xwayland nwg-look blueman udiskie gnome-keyring libsecret-tools
 hyprland-qtutils hyprpolkitagent sway-notification-center imagemagick papirus-icon-theme chafa btop jq fd-find bat"
 have=""
 for p in $want; do apt-cache show "$p" >/dev/null 2>&1 && have="$have $p" || echo "skip (not in apt): $p"; done

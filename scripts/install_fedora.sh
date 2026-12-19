@@ -1,0 +1,114 @@
+#!/bin/bash
+# Hyprland desktop + NVIDIA (RPM Fusion akmod, open kernel modules) + Chrome on Fedora 44/45.
+# Fedora counterpart of install_hyprland.sh. Idempotent. Run as your user (needs sudo).
+# Hyprland is not in Fedora's repos: it comes from the lionheartp/Hyprland Copr (fork of solopasha's).
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# ---- repos -------------------------------------------------------------------------------------
+sudo dnf copr enable -y lionheartp/Hyprland
+if [ ! -f /etc/yum.repos.d/google-chrome.repo ]; then
+  sudo tee /etc/yum.repos.d/google-chrome.repo >/dev/null <<'REPO'
+[google-chrome]
+name=google-chrome
+baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64
+enabled=1
+gpgcheck=1
+gpgkey=https://dl.google.com/linux/linux_signing_key.pub
+REPO
+fi
+
+# ---- packages ----------------------------------------------------------------------------------
+# NVIDIA: rpmfusion-nonfree provides akmod-nvidia (open modules). Never swap/upgrade it blindly while running.
+if ! rpm -q akmod-nvidia >/dev/null 2>&1; then
+  sudo dnf install -y akmod-nvidia xorg-x11-drv-nvidia-cuda
+fi
+# libva-nvidia-driver = NVDEC VA-API (video hardware decode), egl-wayland = EGL on Wayland.
+sudo dnf install -y --skip-unavailable \
+  hyprland hyprlock hypridle hyprpaper hyprpolkitagent xdg-desktop-portal-hyprland hyprland-guiutils \
+  xdg-desktop-portal-gtk waybar fuzzel SwayNotificationCenter cliphist grim slurp wl-clipboard \
+  brightnessctl playerctl pavucontrol network-manager-applet blueman gnome-keyring libsecret \
+  qt6-qtwayland xorg-x11-server-Xwayland pipewire wireplumber fontawesome-fonts-all \
+  libva-utils libva-nvidia-driver egl-wayland \
+  ImageMagick papirus-icon-theme chafa btop jq fd-find bat eza zoxide kitty lazygit glow google-chrome-stable \
+  udiskie gh git-delta ffmpegthumbnailer mediainfo shfmt poppler-utils 7zip
+
+# diffr is the git pager in .gitconfig and is not packaged in Fedora
+command -v diffr >/dev/null 2>&1 || cargo install --locked diffr
+
+# yazi is not packaged: official release binary (verified over HTTPS from github.com/sxyazi/yazi).
+if ! command -v yazi >/dev/null 2>&1; then
+  d="$(mktemp -d)"
+  curl -fsSL -o "$d/yazi.zip" https://github.com/sxyazi/yazi/releases/latest/download/yazi-x86_64-unknown-linux-gnu.zip
+  unzip -q "$d/yazi.zip" -d "$d"
+  mkdir -p "$HOME/.local/bin"
+  install "$d"/yazi-*/yazi "$d"/yazi-*/ya "$HOME/.local/bin/"
+  rm -rf "$d"
+fi
+# herdr: vendored installer (verifies a SHA-256 checksum before installing)
+command -v herdr >/dev/null 2>&1 || sh "$SCRIPT_DIR/vendor/herdr-install.sh"
+
+# ---- NVIDIA configuration (same settings as the Ubuntu laptop, see install_hyprland.sh) ----------
+# Everything else is driver default or shipped by the packages (nouveau blacklist in /usr/lib/modprobe.d,
+# omit_drivers nvidia in the dracut config). nova_core (in-kernel Rust driver) is not blacklisted by them.
+sudo tee /etc/modprobe.d/nvidia.conf >/dev/null <<'EOF'
+# Managed by dotfiles/scripts/install_fedora.sh
+# KMS + fbdev on nvidia-drm: needed for Wayland compositors (Hyprland/aquamarine)
+options nvidia_drm modeset=1 fbdev=1
+# Keep VRAM across suspend/resume (uses the nvidia-suspend/resume/hibernate services)
+options nvidia NVreg_PreserveVideoMemoryAllocations=1
+# /tmp is tmpfs on Fedora: save VRAM to disk-backed /var/tmp instead
+options nvidia NVreg_TemporaryFilePath=/var/tmp
+EOF
+echo 'blacklist nova_core' | sudo tee /etc/modprobe.d/blacklist-nova.conf >/dev/null
+sudo systemctl enable nvidia-suspend nvidia-resume nvidia-hibernate
+# desktop GPU: these are for laptops / not needed for display
+sudo systemctl disable --now nvidia-powerd nvidia-persistenced 2>/dev/null || true
+# keep /boot (1 GB) from filling up: only 2 kernels
+grep -q '^installonly_limit=2' /etc/dnf/dnf.conf || sudo sed -i '/^installonly_limit=/d;$a installonly_limit=2' /etc/dnf/dnf.conf
+
+# Stable GPU names (see install_hyprland.sh): dri/nvidia-gpu, dri/igpu
+sudo tee /etc/udev/rules.d/61-gpu-names.rules >/dev/null <<'RULE'
+SUBSYSTEM=="drm", KERNEL=="card[0-9]*", SUBSYSTEMS=="pci", ATTRS{vendor}=="0x1002", ATTRS{class}=="0x03*", SYMLINK+="dri/igpu"
+SUBSYSTEM=="drm", KERNEL=="card[0-9]*", SUBSYSTEMS=="pci", ATTRS{vendor}=="0x8086", ATTRS{class}=="0x03*", SYMLINK+="dri/igpu"
+SUBSYSTEM=="drm", KERNEL=="card[0-9]*", SUBSYSTEMS=="pci", ATTRS{vendor}=="0x10de", ATTRS{class}=="0x03*", SYMLINK+="dri/nvidia-gpu"
+RULE
+sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=drm --action=change
+sleep 2
+
+# Per-machine Hyprland GPU/env files (git-ignored). Hyprland >= 0.57 reads machine.lua (hyprland.lua),
+# <= 0.53 reads machine.conf (hyprland.conf). NVIDIA renders; VA-API via NVDEC ("direct" backend).
+mkdir -p "$HOME/.config/hypr"
+if [ -e /dev/dri/nvidia-gpu ] && [ -e /dev/dri/igpu ]; then aq=/dev/dri/nvidia-gpu:/dev/dri/igpu
+elif [ -e /dev/dri/nvidia-gpu ]; then aq=/dev/dri/nvidia-gpu
+else aq=""; fi
+{
+  echo "-- generated by install_fedora.sh"
+  if [ -n "$aq" ]; then
+    echo "hl.env(\"AQ_DRM_DEVICES\", \"$aq\")"
+    for kv in LIBVA_DRIVER_NAME=nvidia GBM_BACKEND=nvidia-drm __GLX_VENDOR_LIBRARY_NAME=nvidia NVD_BACKEND=direct MOZ_DISABLE_RDD_SANDBOX=1; do
+      echo "hl.env(\"${kv%%=*}\", \"${kv#*=}\")"
+    done
+  fi
+} > "$HOME/.config/hypr/machine.lua"
+{
+  echo "# generated by install_fedora.sh"
+  if [ -n "$aq" ]; then
+    echo "env = AQ_DRM_DEVICES,$aq"
+    for kv in LIBVA_DRIVER_NAME=nvidia GBM_BACKEND=nvidia-drm __GLX_VENDOR_LIBRARY_NAME=nvidia NVD_BACKEND=direct MOZ_DISABLE_RDD_SANDBOX=1; do
+      echo "env = ${kv%%=*},${kv#*=}"
+    done
+  fi
+} > "$HOME/.config/hypr/machine.conf"
+echo "wrote machine.lua / machine.conf:"; cat "$HOME/.config/hypr/machine.lua"
+
+# VIA / WebHID for the Charybdis Mini: uaccess tag gives the logged-in user access (Fedora has no plugdev group)
+sudo tee /etc/udev/rules.d/50-charybdis-via.rules >/dev/null <<'RULE'
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="a8f8", ATTRS{idProduct}=="1834", TAG+="uaccess"
+RULE
+sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=hidraw --action=change
+
+# hypridle starts from exec-once in hyprland.conf; the packaged user unit starts too early and crash-loops
+systemctl --user mask hypridle.service
+
+echo "Done. Reboot, then pick 'Hyprland' in GDM (gear icon) once; GDM remembers it."
