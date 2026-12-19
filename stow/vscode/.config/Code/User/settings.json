@@ -403,7 +403,8 @@
     "mkdir": true,
     "exit": true,
     "~/.local/bin/kas": true,
-    "ps": true
+    "ps": true,
+    "/^curl -fsSL --max-time 20 https://raw\\.githubusercontent\\.com/jmpoep/ElkhartLake_Silicon_reference_and_Platform_Sample_Code/HEAD/Intel/ElkhartLakePlatSamplePkg/Features/Wdt/WdtAppDxe/WdtAppDxe\\.c$/": true
   },
   "python.condaPath": "~/miniforge3/bin/conda",
   "python.defaultInterpreterPath": "${userHome}/miniforge3/envs/numlab/bin/python",
@@ -411,4 +412,11 @@
   "claudeCode.preferredLocation": "panel",
   "diffEditor.renderSideBySide": false,
   "terminal.integrated.inheritEnv": false,
+  "chat.tools.urls.autoApprove": {
+    "https://raw.githubusercontent.com": {
+      "approveRequest": true,
+      "approveResponse": false
+    }
+  },
+  "chat.viewSessions.orientation": "stacked",
 }
