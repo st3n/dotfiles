@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# idle-suspend: suspend this machine once it is idle AND nothing important is going on.
+#
+# Started by hypridle after a long idle timeout (see hypr/hypridle.conf) and stopped again
+# on the first input (on-resume), so it only ever runs while you are away from the machine.
+# Opt-in per machine: does nothing unless ~/.config/idle-suspend.conf exists.
+#
+#   idle-suspend            wait for a quiet moment, then suspend
+#   idle-suspend --check    print what currently blocks suspend and exit (0 = nothing)
+#   idle-suspend --dry-run  like the default, but only log instead of suspending
+#
+# Things that block suspend: SSH connections, audio playing (YouTube, movies, music),
+# programs holding a systemd sleep/idle "block" inhibitor, a busy GPU (training, rendering), a high
+# 5-minute load average (builds), running QEMU virtual machines.
+set -u
+
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/idle-suspend.conf"
+: "${CHECK_INTERVAL:=60}"   # seconds between checks
+: "${QUIET_CHECKS:=3}"      # consecutive quiet checks required before suspending
+: "${MAX_LOAD:=4.0}"        # 5-minute load average above this counts as busy
+: "${GPU_MAX_UTIL:=10}"     # GPU utilisation (%) above this counts as busy
+mode="${1:-run}"
+
+if [ -r "$CONF" ]; then
+    # shellcheck disable=SC1090
+    . "$CONF"
+elif [ "$mode" = run ]; then
+    exit 0   # not enabled on this machine
+fi
+
+log() { logger -t idle-suspend -- "$*"; echo "$*"; }
+
+# Prints one line per reason the machine must stay awake; prints nothing when it is quiet.
+busy_reasons() {
+    if [ -n "$(ss -Htn state established '( sport = :22 )' 2>/dev/null)" ]; then
+        echo "active SSH connection"
+    fi
+    if pactl list sink-inputs 2>/dev/null | grep -q 'Corked: no'; then
+        echo "audio is playing"
+    fi
+    if systemd-inhibit --list --no-legend --no-pager 2>/dev/null \
+            | awk '$NF == "block" && /(sleep|idle)/ { found = 1 } END { exit !found }'; then
+        echo "systemd sleep/idle inhibitor"
+    fi
+    local gpu
+    gpu=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | sort -n | tail -1)
+    if [ -n "$gpu" ] && [ "$gpu" -gt "$GPU_MAX_UTIL" ]; then
+        echo "GPU busy (${gpu}%)"
+    fi
+    local load
+    load=$(cut -d' ' -f2 /proc/loadavg)
+    if awk -v l="$load" -v m="$MAX_LOAD" 'BEGIN { exit !(l > m) }'; then
+        echo "load average $load > $MAX_LOAD"
+    fi
+    if pgrep -x 'qemu-system.*' >/dev/null 2>&1; then
+        echo "virtual machine running"
+    fi
+}
+
+if [ "$mode" = --check ]; then
+    reasons=$(busy_reasons)
+    if [ -n "$reasons" ]; then
+        echo "busy, would not suspend:"
+        echo "$reasons" | sed 's/^/  - /'
+        exit 1
+    fi
+    echo "quiet, nothing blocks suspend"
+    exit 0
+fi
+
+quiet=0
+last=""
+log "idle: waiting for a quiet moment (every ${CHECK_INTERVAL}s, need ${QUIET_CHECKS} in a row)"
+while :; do
+    sleep "$CHECK_INTERVAL"
+    reasons=$(busy_reasons | paste -sd, -)
+    if [ -n "$reasons" ]; then
+        [ "$reasons" != "$last" ] && log "staying awake: $reasons"
+        last="$reasons"
+        quiet=0
+        continue
+    fi
+    last=""
+    quiet=$((quiet + 1))
+    [ "$quiet" -lt "$QUIET_CHECKS" ] && continue
+    if [ "$mode" = --dry-run ]; then
+        log "dry run: would suspend now"
+        exit 0
+    fi
+    log "suspending"
+    exec systemctl suspend
+done

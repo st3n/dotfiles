@@ -86,7 +86,7 @@ hyprctl dispatch submap reset >/dev/null
 if lid_closed && [ "$(mon_count)" -gt 1 ]; then
   hyprctl keyword monitor "eDP-2, disable" >/dev/null && say "lid closed: eDP-2 disabled"
 fi
-hyprctl dispatch dpms on >/dev/null
+"$(dirname "$(readlink -f "$0")")/hypr-dpms" on >/dev/null
 # hyprlock died while locked (resume and lid open end up here): bring the password prompt back
 if session_locked && ! pgrep -x hyprlock >/dev/null; then relock; fi
 hyprctl dispatch forcerendererreload >/dev/null
