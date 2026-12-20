@@ -3,7 +3,7 @@
 sel=$(printf '%s\n' '  Lock' '  Logout' '󰤄  Suspend' '  Reboot' '  Shutdown' | fzf --prompt='Power ❯ ' --no-info --height=100%)
 case "$sel" in
   *Lock) hyprlock ;;
-  *Logout) hyprctl dispatch exit ;;
+  *Logout) [ "$(hyprctl dispatch "hl.dsp.exit()" 2>&1)" = ok ] || hyprctl dispatch exit ;;  # Lua dispatcher (Hyprland >= 0.57), legacy fallback
   *Suspend) systemctl suspend ;;
   *Reboot) systemctl reboot ;;
   *Shutdown) systemctl poweroff ;;
