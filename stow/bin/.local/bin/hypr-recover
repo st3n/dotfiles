@@ -26,7 +26,7 @@ hyprctl dispatch submap reset >/dev/null
 if lid_closed && [ "$(mon_count)" -gt 1 ]; then
   hyprctl keyword monitor "eDP-2, disable" >/dev/null && say "lid closed: eDP-2 disabled"
 fi
-hyprctl dispatch dpms on >/dev/null
+"$(dirname "$(readlink -f "$0")")/hypr-dpms" on >/dev/null
 hyprctl dispatch forcerendererreload >/dev/null
 
 # wait until the compositor reports at least one monitor, so waybar does not start on an empty layout

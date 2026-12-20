@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# hypr-dpms on|off — switch the screens on/off on any Hyprland version.
+# Hyprland >= 0.57 (Lua config) dropped "hyprctl dispatch dpms <on|off>"; it needs
+# hl.dsp.dpms({ action = ... }). Try that first, fall back to the legacy dispatcher.
+. "$(dirname "$(readlink -f "$0")")/hypr-common"
+case "${1:-}" in on|off) ;; *) echo "usage: hypr-dpms on|off" >&2; exit 2;; esac
+hypr_find_instance >/dev/null 2>&1
+out=$(hyprctl dispatch "hl.dsp.dpms({ action = \"$1\" })" 2>&1)
+[ "$out" = ok ] && exit 0
+out=$(hyprctl dispatch dpms "$1" 2>&1)
+[ "$out" = ok ] && exit 0
+echo "hypr-dpms: $out" >&2; exit 1
