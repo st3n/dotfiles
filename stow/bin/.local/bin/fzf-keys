@@ -1,10 +1,28 @@
 #!/bin/bash
-# Live keybinding cheat sheet from the running Hyprland
+# Which-key style cheat sheet: groups, readable keys, descriptions (from hyprland.lua)
+# Usage: fzf-keys [--list]
 . "$(dirname "$(readlink -f "$0")")/fzf-common"
-hyprctl binds -j | jq -r '
-  def m: (if (.modmask/64|floor)%2==1 then "SUPER+" else "" end)
-       + (if (.modmask/4|floor)%2==1 then "CTRL+" else "" end)
-       + (if (.modmask/8|floor)%2==1 then "ALT+" else "" end)
-       + (if .modmask%2==1 then "SHIFT+" else "" end);
-  .[] | select(.mouse|not) | "\(m)\(.key)\t\(.dispatcher) \(.arg)"' \
-  | column -t -s $'\t' | fzf --prompt='Keys ❯ ' --header='type to search bindings (Super = either pinky key)' --no-sort >/dev/null
+
+list() {
+  hyprctl binds -j | jq -r '
+    def mods: (if (.modmask/64|floor)%2==1 then "Super " else "" end)
+            + (if (.modmask/4|floor)%2==1  then "Ctrl "  else "" end)
+            + (if (.modmask/8|floor)%2==1  then "Alt "   else "" end)
+            + (if .modmask%2==1            then "Shift " else "" end);
+    def pretty: {SLASH:"/",RETURN:"Enter",BACKSPACE:"⌫",SPACE:"Space",ESCAPE:"Esc",escape:"Esc",SEMICOLON:";",
+                 PERIOD:".",COMMA:",",MINUS:"-",EQUAL:"=",TAB:"Tab",
+                 mouse_down:"wheel↓",mouse_up:"wheel↑","mouse:272":"LMB","mouse:273":"RMB"}[.] // .;
+    def fallback: if .description != "" then .description
+                  else "Other · \(.dispatcher) \(.arg)" end;
+    .[] | (fallback | capture("^(?<g>[^·]*?) · (?<t>.*)$") // {g:"Other",t:.}) as $d
+        | [$d.g, (mods + (.key|pretty) | gsub(" ";"+")) + (if .submap != "" then "  [\(.submap)]" else "" end), $d.t]
+        | @tsv' | sort -t$'\t' -k1,1 -s
+}
+
+fmt() {  # colour the group, align columns
+  LC_ALL=C.UTF-8 awk -F'\t' '{ printf "\033[35m%-12s\033[0m \033[33m%-26s\033[0m %s\n", $1, $2, $3 }'
+}
+
+if [ "$1" = "--list" ]; then list | fmt | sed 's/\x1b\[[0-9;]*m//g'; exit; fi
+list | fmt | fzf --ansi --no-sort --prompt='Keys ❯ ' \
+  --header='type to filter by key, group or action (e.g. "reboot", "Workspaces")' >/dev/null

@@ -132,7 +132,69 @@ end
 
 -- ---------- binds ----------
 local mod = "SUPER"
-local function bind(keys, dsp, opts) hl.bind(keys, dsp, opts) end
+-- Descriptions shown by the Super + / cheat sheet (~/.local/bin/fzf-keys): "Group · text".
+-- With Lua binds `hyprctl binds` only reports opaque callbacks, so this is the only readable source.
+-- The key strings must match the bind() calls below exactly.
+local desc = {
+  [mod .. " + mouse:272"]          = "Mouse · Drag window",
+  [mod .. " + mouse:273"]          = "Mouse · Resize window",
+  [mod .. " + mouse_down"]         = "Mouse · Next workspace (wheel)",
+  [mod .. " + mouse_up"]           = "Mouse · Previous workspace (wheel)",
+  ["XF86AudioRaiseVolume"]         = "Media · Volume up",
+  ["XF86AudioLowerVolume"]         = "Media · Volume down",
+  ["XF86AudioMute"]                = "Media · Mute speakers",
+  ["XF86AudioMicMute"]             = "Media · Mute microphone",
+  ["XF86AudioPlay"]                = "Media · Play / pause",
+  ["XF86AudioNext"]                = "Media · Next track",
+  ["XF86AudioPrev"]                = "Media · Previous track",
+  ["XF86MonBrightnessUp"]          = "Media · Brightness up",
+  ["XF86MonBrightnessDown"]        = "Media · Brightness down",
+  [mod .. " + RETURN"]             = "Apps · Terminal (kitty)",
+  [mod .. " + SHIFT + RETURN"]     = "Apps · File manager (yazi)",
+  [mod .. " + D"]                  = "Apps · Launcher",
+  [mod .. " + SPACE"]              = "Apps · Launcher",
+  [mod .. " + SHIFT + SPACE"]      = "Input · Switch keyboard layout (English / Ukrainian)",
+  [mod .. " + B"]                  = "Apps · Browser (Chrome)",
+  [mod .. " + V"]                  = "Apps · Clipboard history",
+  [mod .. " + M"]                  = "Apps · Window switcher",
+  [mod .. " + SHIFT + D"]          = "Apps · File finder",
+  [mod .. " + SLASH"]              = "Help · This key cheat sheet",
+  [mod .. " + SHIFT + BACKSPACE"]  = "System · Power menu: press l lock, o logout, s suspend, r REBOOT, p shutdown",
+  [mod .. " + SHIFT + N"]          = "System · Notification center",
+  [mod .. " + BACKSPACE"]          = "System · Lock screen",
+  [mod .. " + CTRL + SHIFT + X"]   = "System · Quit Hyprland (logout, no confirmation)",
+  [mod .. " + Z"]                  = "System · Recover session (reload config, bar, monitors)",
+  [mod .. " + X"]                  = "Windows · Close window",
+  [mod .. " + SHIFT + X"]          = "Windows · Force-kill frozen window",
+  [mod .. " + F"]                  = "Windows · Fullscreen",
+  [mod .. " + SHIFT + F"]          = "Windows · Maximize (keep bar)",
+  [mod .. " + G"]                  = "Windows · Toggle floating",
+  [mod .. " + C"]                  = "Windows · Center floating window",
+  [mod .. " + Y"]                  = "Windows · Toggle split direction",
+  [mod .. " + P"]                  = "Windows · Pseudo-tile",
+  [mod .. " + N"]                  = "Windows · Focus next window",
+  [mod .. " + SEMICOLON"]          = "Windows · Resize mode (h/j/k/l, Esc or Enter to leave)",
+  [mod .. " + U"]                  = "Workspaces · Previous workspace",
+  [mod .. " + I"]                  = "Workspaces · Next workspace",
+  [mod .. " + SHIFT + U"]          = "Workspaces · Move window to previous workspace",
+  [mod .. " + SHIFT + I"]          = "Workspaces · Move window to next workspace",
+  [mod .. " + COMMA"]              = "Workspaces · Focus previous monitor",
+  [mod .. " + PERIOD"]             = "Workspaces · Focus next monitor",
+  [mod .. " + SHIFT + COMMA"]      = "Workspaces · Move window to previous monitor",
+  [mod .. " + SHIFT + PERIOD"]     = "Workspaces · Move window to next monitor",
+  [mod .. " + S"]                  = "Workspaces · Toggle scratchpad",
+  [mod .. " + SHIFT + S"]          = "Workspaces · Move window to scratchpad",
+  [mod .. " + O"]                  = "Workspaces · Last workspace",
+  ["Print"]                        = "Screenshots · Region to clipboard",
+  ["SHIFT + Print"]                = "Screenshots · Region to file",
+  ["CTRL + Print"]                 = "Screenshots · Full screen to clipboard",
+  ["CTRL + SHIFT + Print"]         = "Screenshots · Full screen to file",
+}
+local function bind(keys, dsp, opts)
+  opts = opts or {}
+  opts.description = opts.description or desc[keys]
+  hl.bind(keys, dsp, opts)
+end
 local function run(cmd) return hl.dsp.exec_cmd(cmd) end
 
 -- Terminal / launcher / browser / files
@@ -166,31 +228,31 @@ bind(mod .. " + Z",                run("~/.local/bin/hypr-reload"))        -- fu
 -- Focus: vim keys on the right home row (hold LEFT Super)
 local dirs = { H = "left", J = "down", K = "up", L = "right" }
 for key, d in pairs(dirs) do
-  bind(mod .. " + " .. key,                hl.dsp.focus({ direction = d }))
-  bind(mod .. " + SHIFT + " .. key,        hl.dsp.window.move({ direction = d }))
-  bind(mod .. " + CTRL + " .. key,         hl.dsp.window.swap({ direction = d })) -- swap with neighbour, keep focus on same window
+  bind(mod .. " + " .. key,                hl.dsp.focus({ direction = d }), { description = "Focus · Window " .. d })
+  bind(mod .. " + SHIFT + " .. key,        hl.dsp.window.move({ direction = d }), { description = "Move · Window " .. d })
+  bind(mod .. " + CTRL + " .. key,         hl.dsp.window.swap({ direction = d }), { description = "Move · Swap with window " .. d }) -- keep focus on same window
 end
 
 -- Resize submap: LGUI + ; then h/j/k/l, leave with Enter / Space / ; / Esc
 bind(mod .. " + SEMICOLON", hl.dsp.submap("resize"))
 hl.define_submap("resize", "reset", function()
-  hl.bind("H", hl.dsp.window.resize({ x = -40, y = 0,  relative = true }), { repeating = true })
-  hl.bind("J", hl.dsp.window.resize({ x = 0,   y = 40, relative = true }), { repeating = true })
-  hl.bind("K", hl.dsp.window.resize({ x = 0,   y = -40, relative = true }), { repeating = true })
-  hl.bind("L", hl.dsp.window.resize({ x = 40,  y = 0,  relative = true }), { repeating = true })
-  for _, k in ipairs({ "RETURN", "SPACE", "SEMICOLON", "escape" }) do hl.bind(k, hl.dsp.submap("reset")) end
+  hl.bind("H", hl.dsp.window.resize({ x = -40, y = 0,  relative = true }), { repeating = true, description = "Resize · Narrower" })
+  hl.bind("J", hl.dsp.window.resize({ x = 0,   y = 40, relative = true }), { repeating = true, description = "Resize · Taller" })
+  hl.bind("K", hl.dsp.window.resize({ x = 0,   y = -40, relative = true }), { repeating = true, description = "Resize · Shorter" })
+  hl.bind("L", hl.dsp.window.resize({ x = 40,  y = 0,  relative = true }), { repeating = true, description = "Resize · Wider" })
+  for _, k in ipairs({ "RETURN", "SPACE", "SEMICOLON", "escape" }) do hl.bind(k, hl.dsp.submap("reset"), { description = "Resize · Leave resize mode" }) end
 end)
 
 -- ---------- workspaces ----------
 -- Left hand (hold RIGHT Super): Q W E R T = 1..5 ; with Shift = move window there
 for i, k in ipairs({ "Q", "W", "E", "R", "T" }) do
-  bind(mod .. " + " .. k,            hl.dsp.focus({ workspace = i }))
-  bind(mod .. " + SHIFT + " .. k,    hl.dsp.window.move({ workspace = i }))
+  bind(mod .. " + " .. k,            hl.dsp.focus({ workspace = i }), { description = "Workspaces · Go to workspace " .. i })
+  bind(mod .. " + SHIFT + " .. k,    hl.dsp.window.move({ workspace = i }), { description = "Workspaces · Move window to workspace " .. i })
 end
 -- Digits (layer 1): 1..9
 for i = 1, 9 do
-  bind(mod .. " + " .. i,            hl.dsp.focus({ workspace = i }))
-  bind(mod .. " + SHIFT + " .. i,    hl.dsp.window.move({ workspace = i }))
+  bind(mod .. " + " .. i,            hl.dsp.focus({ workspace = i }), { description = "Workspaces · Go to workspace " .. i })
+  bind(mod .. " + SHIFT + " .. i,    hl.dsp.window.move({ workspace = i }), { description = "Workspaces · Move window to workspace " .. i })
 end
 -- Prev / next workspace (LGUI + U / I), monitors with , and .
 bind(mod .. " + U",                  hl.dsp.focus({ workspace = "e-1" }))
@@ -213,8 +275,8 @@ bind("Print",                run("~/.local/bin/screenshot region clip"))
 bind("SHIFT + Print",        run("~/.local/bin/screenshot region file"))
 bind("CTRL + Print",         run("~/.local/bin/screenshot full clip"))
 bind("CTRL + SHIFT + Print", run("~/.local/bin/screenshot full file"))
-bind(mod .. " + A",          run("~/.local/bin/screenshot region clip"))
-bind(mod .. " + SHIFT + A",  run("~/.local/bin/screenshot region file"))
+bind(mod .. " + A",          run("~/.local/bin/screenshot region clip"), { description = "Screenshots · Region to clipboard" })
+bind(mod .. " + SHIFT + A",  run("~/.local/bin/screenshot region file"), { description = "Screenshots · Region to file" })
 
 -- ---------- mouse (Charybdis trackball buttons: layer 3 = hold Z or /) ----------
 bind(mod .. " + mouse:272",  hl.dsp.window.drag(),   { mouse = true })
