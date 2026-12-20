@@ -1,6 +1,10 @@
 #!/bin/bash
+# Power menu: arrows+Enter, or a single key (l o s r p) — no typing/filtering needed
 . "$(dirname "$(readlink -f "$0")")/fzf-common"
-sel=$(printf '%s\n' '  Lock' '  Logout' '󰤄  Suspend' '  Reboot' '  Shutdown' | fzf --prompt='Power ❯ ' --no-info --height=100%)
+sel=$(printf '%s\n' \
+  '  [l] Lock' '  [o] Logout' '󰤄  [s] Suspend' '  [r] Reboot' '  [p] Shutdown' \
+  | fzf --no-input --prompt='Power ❯ ' --no-info --height=100% \
+      --bind 'l:become(echo Lock),o:become(echo Logout),s:become(echo Suspend),r:become(echo Reboot),p:become(echo Shutdown)')
 case "$sel" in
   *Lock) hyprlock ;;
   *Logout) [ "$(hyprctl dispatch "hl.dsp.exit()" 2>&1)" = ok ] || hyprctl dispatch exit ;;  # Lua dispatcher (Hyprland >= 0.57), legacy fallback
