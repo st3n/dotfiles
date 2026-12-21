@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Unlock a hung/crashed hyprlock, usable over SSH (no keyboard needed).
+#   ssh igor@192.168.1.100 'bash -s' < unlock-remote     # from another machine, no install needed
+#   unlock-remote                                         # on the laptop (ssh / TTY)
+#   unlock-remote --kill-session                          # last resort: also kill Hyprland if still locked
+# Escalation: SIGUSR1 -> SIGKILL hyprlock + start a fresh one and unlock it -> (optional) kill Hyprland.
+set -u
+
+uid=$(id -u)
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$uid}
+
+say() { printf '[unlock-remote] %s\n' "$*"; }
+
+# find the running Hyprland instance + its wayland socket (env is empty over SSH)
+sig=$(ls -t "$XDG_RUNTIME_DIR/hypr" 2>/dev/null | head -1)
+[ -n "$sig" ] || { say "no Hyprland instance under $XDG_RUNTIME_DIR/hypr"; exit 1; }
+sock=$(ls "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null | grep -v '\.lock$' | head -1)
+[ -n "$sock" ] || { say "no wayland socket"; exit 1; }
+export HYPRLAND_INSTANCE_SIGNATURE=$sig WAYLAND_DISPLAY=$(basename "$sock")
+say "instance=$sig display=$WAYLAND_DISPLAY"
+
+locked() { pgrep -x hyprlock >/dev/null; }
+
+# 1) polite: ask the running hyprlock to unlock
+if locked; then
+  say "sending SIGUSR1 to hyprlock"
+  pkill -USR1 -x hyprlock
+  for _ in 1 2 3 4 5; do sleep 0.4; locked || { say "unlocked"; exit 0; }; done
+fi
+
+# 2) hung: kill it, then start a fresh lock client and release it immediately
+#    (after a dead lock client Hyprland shows the red screen until a new client takes over)
+if locked; then
+  say "hyprlock unresponsive, killing it"
+  pkill -9 -x hyprlock
+  sleep 0.5
+fi
+# allow a new lock client to take over a dead/hung one
+hyprctl --instance 0 'keyword misc:allow_session_lock_restore 1' >/dev/null 2>&1 \
+  || hyprctl keyword misc:allow_session_lock_restore 1 >/dev/null 2>&1
+
+# launch hyprlock inside the compositor with a verbose log. Success is ONLY when the log says it
+# unlocked the session: a hyprlock that merely exits (crash, refused lock) leaves the red screen up.
+log=/tmp/unlock-remote.hyprlock.log
+for try in 1 2 3; do
+  say "attempt $try: starting a fresh hyprlock"
+  : >"$log"
+  hyprctl --instance 0 "dispatch exec hyprlock -v > $log 2>&1" >/dev/null 2>&1 \
+    || setsid -f sh -c "hyprlock -v > $log 2>&1" </dev/null >/dev/null 2>&1
+  # wait until it is up and rendering a frame (i.e. it holds the lock)
+  for _ in $(seq 1 50); do grep -q 'frame [0-9]' "$log" && break; sleep 0.2; done
+  if ! grep -q 'frame [0-9]' "$log"; then
+    say "hyprlock never rendered; log tail:"; tail -5 "$log"
+    pkill -9 -x hyprlock; sleep 1; continue
+  fi
+  sleep 1
+  pkill -USR1 -x hyprlock
+  for _ in $(seq 1 15); do grep -q 'Unlocked, exiting' "$log" && { say "unlocked (confirmed in hyprlock log)"; exit 0; }; sleep 0.4; done
+  say "no unlock confirmation; log tail:"; tail -5 "$log"
+  pkill -9 -x hyprlock; sleep 1
+done
+
+# 3) still stuck
+if [ "${1:-}" = "--kill-session" ]; then
+  say "still locked, killing Hyprland (session will be lost)"
+  hyprctl dispatch exit >/dev/null 2>&1 || true
+  sleep 2
+  pkill -9 -x Hyprland
+  exit 0
+fi
+say "still locked. Re-run with --kill-session to restart the compositor (loses open windows)."
+exit 2
