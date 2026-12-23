@@ -50,6 +50,8 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("nm-applet --indicator")
   hl.exec_cmd("blueman-applet")  -- Bluetooth tray + pairing agent
   hl.exec_cmd("udiskie")         -- auto-mount USB sticks / SD cards, with notifications
+  -- graphical-session.target is not reached here, so the packaged notify unit never runs in this session
+  hl.exec_cmd("command -v boot-crash-report && sleep 10 && boot-crash-report --notify")
   hl.exec_cmd("wl-paste --type text --watch cliphist store")
   hl.exec_cmd("wl-paste --type image --watch cliphist store")
 end)
@@ -222,6 +224,7 @@ bind(mod .. " + Y",                hl.dsp.layout("togglesplit"))
 bind(mod .. " + P",                hl.dsp.window.pseudo())
 bind(mod .. " + N",                hl.dsp.window.cycle_next())             -- LGUI + N next window
 bind(mod .. " + BACKSPACE",        run("hyprlock"))                        -- LGUI + Backspace (left thumb): lock
+bind(mod .. " + CTRL + BACKSPACE", run("~/.local/bin/hypr-recover lock"), { locked = true })  -- restart a crashed hyprlock
 bind(mod .. " + CTRL + SHIFT + X", hl.dsp.exit())                          -- quit Hyprland (deliberately awkward)
 bind(mod .. " + Z",                run("~/.local/bin/hypr-reload"))        -- full in-place recovery
 

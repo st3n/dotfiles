@@ -82,6 +82,8 @@ KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="a8f8", ATTRS{idProduct
 RULE
 sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=hidraw --action=change
 
-# hypridle is started by `exec-once` in hyprland.conf (env is ready by then). The packaged systemd user
-# unit starts too early (no Wayland display yet) and crash-loops, so mask it for this user.
+# hypridle and waybar are started by `exec-once` in hyprland.conf (env is ready by then). The packaged systemd user
+# units start too early (no Wayland display yet) and crash-loop, so mask hypridle for this user. They are also
+# enabled for every user, GDM's greeter included, where both fail on each login screen: disable that too.
 systemctl --user mask hypridle.service
+sudo systemctl --global disable hypridle.service waybar.service

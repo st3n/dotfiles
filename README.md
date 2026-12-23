@@ -153,10 +153,11 @@ Follows <https://wiki.hypr.land/0.45.0/Nvidia/>. Things that bit us:
 | `hypr-bar [name...]` | restart waybar (default), swaync, hyprpaper or hypridle |
 | `hypr-kill [pick]` | `kill -9` the focused (or picked) frozen window; bound to **Super + Shift + X** |
 | `hypr-diag` | print monitors, workspaces, windows, lid state and recent log errors |
-| `rescue [unlock]` | from a TTY: asks the running Hyprland to run `hypr-recover`; `rescue unlock` frees a login screen that rejects input (see below) |
+| `rescue [lock\|unlock]` | from a TTY: asks the running Hyprland to run `hypr-recover`; `rescue lock` restarts a crashed or hung lock screen, `rescue unlock` unlocks without the password (see below) |
 
 The panel is disabled on every config reload while the lid is closed and an external monitor is attached
-(an `exec =` line in `hyprland.conf`); VS Code always opens on workspace 5 (Super + T). Workspaces 1-5 are persistent Hyprland workspace rules (not waybar `persistent-workspaces`, which drew 5 dots per monitor).
+(an `exec =` line in `hyprland.conf`) and before suspend when another monitor is attached (`hypridle.conf`);
+`hypr-lid-hotplug` turns it back on if the last external monitor goes away; VS Code always opens on workspace 5 (Super + T). Workspaces 1-5 are persistent Hyprland workspace rules (not waybar `persistent-workspaces`, which drew 5 dots per monitor).
 
 **Rescue flow when the GUI is glitched or frozen**
 
@@ -165,12 +166,35 @@ The panel is disabled on every config reload while the lid is closed and an exte
 3. Run `rescue` (wraps `hyprctl --instance 0 dispatch exec hypr-recover`).
 4. Return with the **GUI** macro (Ctrl+Alt+F2); the graphical session lives on VT2.
 
+**Lock screen crashed or hung** (Hyprland's "lockscreen app died" screen, or a frozen lock screen). The session stays
+locked. Works with the laptop keyboard alone:
+
+1. `Super + Ctrl + Backspace` restarts hyprlock; type the password as usual. Closing and reopening the lid also
+   brings back a crashed (not hung) one.
+2. If the bind does nothing: `Ctrl + Alt + F3` (add `Fn` if the F keys default to media keys), log in, then
+   `rescue lock` and return with `Ctrl + Alt + F2`, or `rescue unlock` to skip the lock screen.
+
+**hyprlock on Ubuntu 26.04 + NVIDIA.** The packaged 0.9.2 rebuilds its GPU context when every monitor is gone (for
+example the external monitor goes away around suspend with the lid closed) and aborts if the GPU is not ready. `system/hyprlock/`
+builds 0.9.6 into `/usr/local/bin`. Install with `sudo system/hyprlock/install.sh`, undo with `--remove` (also do
+that once the distro ships 0.9.6 or newer).
+
 **Text consoles on a hybrid GPU.** The AMD iGPU owns `fb0` and drives only the laptop panel, while the external
 monitor hangs off the NVIDIA GPU, so with the lid closed a TTY used to draw on the dark panel and the monitor
 kept a frozen frame. `system/tty-fb/` fixes that by driver name, not fb number: `tty-fb-map` maps VT3-6 to the
 NVIDIA framebuffer when an external monitor is connected on it, else back to AMD. It runs at boot and on every DRM
 hotplug (systemd unit + udev rule). Install once with `sudo system/tty-fb/install.sh`; check with
 `journalctl -u tty-fb-map`. Do not also set `fbcon=map:N` in GRUB. It would fight this mapping.
+
+**GPU drops off the bus (beast, RTX 4080 SUPER).** `Xid 79` in `journalctl -k` while idle. As a workaround,
+`system/nvidia-clock-lock/` sets minimum GPU and memory clocks at boot and after resume, at the cost of higher idle
+power. Install with `sudo system/nvidia-clock-lock/install.sh`, undo with `--remove`. The clock values are specific to
+this card, so `install_fedora.sh` does not run it.
+
+**Crash report at boot.** `system/boot-crash-report/` logs how the previous boot ended (GPU Xid, suspend that never
+resumed, unclean shutdown) and which programs crashed during it (from `/var/crash`) to
+`/var/log/boot-crash-report.log`, and notifies the desktop if there is anything to report. Install
+with `sudo system/boot-crash-report/install.sh`, undo with `--remove`. Run `boot-crash-report -3` to inspect an older boot.
 
 ## Charybdis Mini keyboard
 
