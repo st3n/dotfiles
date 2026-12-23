@@ -8,6 +8,8 @@ stow/nvim/.config/nvim/lazy-lock.json
 stow/nvim/.config/nvim/lazyvim.json
 
 stow/tmux/.config/tmux/plugins/*
+# third-party Vim plugins cloned in place (e.g. copilot.vim)
+stow/nvim/.config/nvim/pack/
 
 # Ignore everything inside Code/
 stow/vscode/.config/Code/*

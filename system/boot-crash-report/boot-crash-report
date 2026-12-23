@@ -50,9 +50,6 @@ report() {
   echo "  kernel:       $(grep -m1 -oE "Linux version [^ ]+" <<<"$kernel" | cut -d' ' -f3)"
   echo "  driver:       $(grep -m1 -oE "Kernel Module +(for x86_64 +)?[0-9.]+" <<<"$kernel" | awk '{print $NF}')"
   echo "  suspends:     $(grep -c "PM: suspend entry" <<<"$kernel")"
-  for u in nvidia-clock-lock gpu-pcie-gen3; do
-    if journalctl -b "$boot" -u "$u" -q --no-pager | grep -q Finished; then echo "  $u: ran"; fi
-  done
 
   chrome=$(journalctl -b "$boot" -q --no-pager -o short-monotonic -g 'Started app-com\.google\.Chrome' | uptime_of)
   if [ -z "$chrome" ] || { [ -n "$at" ] && [ "$chrome" -gt "$at" ]; }; then echo "  Chrome:       not started"
