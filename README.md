@@ -172,6 +172,16 @@ NVIDIA framebuffer when an external monitor is connected on it, else back to AMD
 hotplug (systemd unit + udev rule). Install once with `sudo system/tty-fb/install.sh`; check with
 `journalctl -u tty-fb-map`. Do not also set `fbcon=map:N` in GRUB. It would fight this mapping.
 
+**GPU drops off the bus (beast, RTX 4080 SUPER).** `Xid 79` in `journalctl -k` while idle. As a workaround,
+`system/nvidia-clock-lock/` sets minimum GPU and memory clocks at boot and after resume, at the cost of higher idle
+power. Install with `sudo system/nvidia-clock-lock/install.sh`, undo with `--remove`. The clock values are specific to
+this card, so `install_fedora.sh` does not run it.
+
+**Crash report at boot.** `system/boot-crash-report/` logs how the previous boot ended (GPU Xid, suspend that never
+resumed, unclean shutdown) and which programs crashed during it (from `/var/crash`) to
+`/var/log/boot-crash-report.log`, and notifies the desktop if there is anything to report. Install
+with `sudo system/boot-crash-report/install.sh`, undo with `--remove`. Run `boot-crash-report -3` to inspect an older boot.
+
 ## Charybdis Mini keyboard
 
 The VIA layout is `stow/charybdis/.config/charybdis/layout.json` (load it in VIA > Save + Load).

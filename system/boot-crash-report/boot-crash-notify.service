@@ -1,0 +1,13 @@
+[Unit]
+Description=Desktop notification if the previous boot crashed
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+# The notification daemon may still be starting when the session target is reached.
+ExecStartPre=/usr/bin/sleep 10
+ExecStart=/usr/local/bin/boot-crash-report --notify
+
+[Install]
+WantedBy=graphical-session.target

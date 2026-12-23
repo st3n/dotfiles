@@ -50,6 +50,8 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("nm-applet --indicator")
   hl.exec_cmd("blueman-applet")  -- Bluetooth tray + pairing agent
   hl.exec_cmd("udiskie")         -- auto-mount USB sticks / SD cards, with notifications
+  -- graphical-session.target is not reached here, so the packaged notify unit never runs in this session
+  hl.exec_cmd("command -v boot-crash-report && sleep 10 && boot-crash-report --notify")
   hl.exec_cmd("wl-paste --type text --watch cliphist store")
   hl.exec_cmd("wl-paste --type image --watch cliphist store")
 end)
