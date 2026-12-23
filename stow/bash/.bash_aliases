@@ -51,3 +51,7 @@ alias dut="du -h --max-depth=3 . 2>/dev/null | sort -h | tail -n 5"
 alias arduino-ide='~/bin/arduino-ide_2.3.7_Linux_64bit/arduino-ide'
 alias stm32cubemx='/opt/st/STM32CubeMX/STM32CubeMX'
 alias stm32cubeide='/opt/st/stm32cubeide_2.0.0/stm32cubeide_wayland'
+
+# Folder size in human readable format
+alias dus='du -sh'                                   # dus <folder>: total size of folder
+alias dud='du -h --max-depth=1 2>/dev/null | sort -h' # dud [folder]: size of each subfolder, sorted
