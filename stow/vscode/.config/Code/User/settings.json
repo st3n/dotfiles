@@ -288,7 +288,8 @@
   "cmake.configureOnEdit": false,
   "cmake.loadCompileCommands": false,
   "cmake.environment": {
-    "IS_YOCTO": "false"
+    "IS_YOCTO": "false",
+    "PATH": "/home/igor/.vscode/extensions/stmicroelectronics.stm32cube-ide-build-cmake-1.48.0-linux-x64/resources/cube-cmake/linux/x86_64:/home/igor/.vscode/extensions/stmicroelectronics.stm32cube-ide-core-1.6.0-linux-x64/resources/binaries/linux/x86_64:${env.PATH}"
   },
   "editor.fontSize": 14,
   "git.supportCancellation": true,
@@ -420,4 +421,12 @@
     }
   },
   "chat.viewSessions.orientation": "stacked",
+  "editor.largeFileOptimizations": false,
+  "telemetry.telemetryLevel": "all",
+  "debug.allowBreakpointsEverywhere": true,
+  "memory-inspector.debugTypes": [
+    "stgdbtarget",
+    "stlinkgdbtarget",
+    "jlinkgdbtarget"
+  ],
 }
