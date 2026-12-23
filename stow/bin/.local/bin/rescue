@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Run from a TTY (Ctrl+Alt+F3) to fix a glitched/frozen Hyprland session, then Ctrl+Alt+F2 to go back.
-#   rescue          ask the running Hyprland to run hypr-recover
-#   rescue unlock   release a crashed/hung hyprlock (login screen not accepting the password)
+#   rescue          ask the running Hyprland to run hypr-recover (also restarts a crashed lock screen)
+#   rescue lock     restart a crashed/hung lock screen, then type the password in the GUI
+#   rescue unlock   unlock without the password (lock screen crashed, hung or rejects input)
 set -u
 here=$(dirname "$(readlink -f "$0")")
 . "$here/hypr-common"
 hypr_find_instance || { echo "no running Hyprland instance" >&2; exit 1; }
-if [ "${1:-}" = unlock ]; then exec "$here/hypr-recover" unlock; fi
+case ${1:-} in lock|unlock) exec "$here/hypr-recover" "$1" ;; esac
 exec hyprctl dispatch exec "$here/hypr-recover"

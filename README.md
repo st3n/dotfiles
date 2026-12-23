@@ -153,10 +153,11 @@ Follows <https://wiki.hypr.land/0.45.0/Nvidia/>. Things that bit us:
 | `hypr-bar [name...]` | restart waybar (default), swaync, hyprpaper or hypridle |
 | `hypr-kill [pick]` | `kill -9` the focused (or picked) frozen window; bound to **Super + Shift + X** |
 | `hypr-diag` | print monitors, workspaces, windows, lid state and recent log errors |
-| `rescue [unlock]` | from a TTY: asks the running Hyprland to run `hypr-recover`; `rescue unlock` frees a login screen that rejects input (see below) |
+| `rescue [lock\|unlock]` | from a TTY: asks the running Hyprland to run `hypr-recover`; `rescue lock` restarts a crashed or hung lock screen, `rescue unlock` unlocks without the password (see below) |
 
 The panel is disabled on every config reload while the lid is closed and an external monitor is attached
-(an `exec =` line in `hyprland.conf`); VS Code always opens on workspace 5 (Super + T). Workspaces 1-5 are persistent Hyprland workspace rules (not waybar `persistent-workspaces`, which drew 5 dots per monitor).
+(an `exec =` line in `hyprland.conf`) and before suspend when another monitor is attached (`hypridle.conf`);
+`hypr-lid-hotplug` turns it back on if the last external monitor goes away; VS Code always opens on workspace 5 (Super + T). Workspaces 1-5 are persistent Hyprland workspace rules (not waybar `persistent-workspaces`, which drew 5 dots per monitor).
 
 **Rescue flow when the GUI is glitched or frozen**
 
@@ -164,6 +165,19 @@ The panel is disabled on every config reload while the lid is closed and an exte
 2. Otherwise switch to a text console with the **TTY3** macro (Ctrl+Alt+F3) and log in.
 3. Run `rescue` (wraps `hyprctl --instance 0 dispatch exec hypr-recover`).
 4. Return with the **GUI** macro (Ctrl+Alt+F2); the graphical session lives on VT2.
+
+**Lock screen crashed or hung** (Hyprland's "lockscreen app died" screen, or a frozen lock screen). The session stays
+locked. Works with the laptop keyboard alone:
+
+1. `Super + Ctrl + Backspace` restarts hyprlock; type the password as usual. Closing and reopening the lid also
+   brings back a crashed (not hung) one.
+2. If the bind does nothing: `Ctrl + Alt + F3` (add `Fn` if the F keys default to media keys), log in, then
+   `rescue lock` and return with `Ctrl + Alt + F2`, or `rescue unlock` to skip the lock screen.
+
+**hyprlock on Ubuntu 26.04 + NVIDIA.** The packaged 0.9.2 rebuilds its GPU context when every monitor is gone (for
+example the external monitor goes away around suspend with the lid closed) and aborts if the GPU is not ready. `system/hyprlock/`
+builds 0.9.6 into `/usr/local/bin`. Install with `sudo system/hyprlock/install.sh`, undo with `--remove` (also do
+that once the distro ships 0.9.6 or newer).
 
 **Text consoles on a hybrid GPU.** The AMD iGPU owns `fb0` and drives only the laptop panel, while the external
 monitor hangs off the NVIDIA GPU, so with the lid closed a TTY used to draw on the dark panel and the monitor

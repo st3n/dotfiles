@@ -2,22 +2,61 @@
 # Recover the CURRENT session in place (bound to Super+Z, also the lid-open and resume hook).
 #   hypr-recover            full recovery (default)
 #   hypr-recover quiet      same, no notification
-#   hypr-recover unlock     (from a TTY) release a hung/crashed hyprlock
-# Steps: reload config -> reset stuck submap -> lid/panel fix -> repaint -> restart the shell
-# (waybar always, wallpaper/notifications/idle if missing) -> re-apply window rules.
+#   hypr-recover lock       restart a crashed/hung lock screen; the password is still required
+#   hypr-recover unlock     (from a TTY) unlock without the password, also if hyprlock crashed or hung
+# Steps: reload config -> reset stuck submap -> lid/panel fix -> restart a crashed lock screen -> repaint
+# -> restart the shell (waybar always, wallpaper/notifications/idle if missing) -> re-apply window rules.
 set -u
 . "$(dirname "$(readlink -f "$0")")/hypr-common"
 hypr_find_instance || { echo "no running Hyprland instance" >&2; exit 1; }
 here=$(dirname "$(readlink -f "$0")")
 
-if [ "${1:-}" = unlock ]; then
-  pkill -USR1 -x hyprlock && say "sent unlock to hyprlock" || say "hyprlock not running"
-  exit 0
-fi
+session_locked() { [ "$(hyprctl locked)" = true ]; }
 
-# one recovery at a time: rapid Super+Z presses must not spawn several waybars
+# Replace a dead or hung hyprlock. The session stays locked meanwhile (misc:allow_session_lock_restore).
+relock() {
+  local i
+  pkill -x hyprlock
+  for i in $(seq 1 20); do pgrep -x hyprlock >/dev/null || break; sleep 0.1; done
+  pkill -9 -x hyprlock
+  hyprctl dispatch dpms on >/dev/null
+  # second form is for a Lua config
+  [ "$(hyprctl dispatch exec hyprlock)" = ok ] || hyprctl dispatch 'hl.dsp.exec_cmd("hyprlock")' >/dev/null
+  for i in $(seq 1 30); do pgrep -x hyprlock >/dev/null && { say "lock screen restarted"; return 0; }; sleep 0.1; done
+  say "hyprlock did not start"; return 1
+}
+
+# SIGUSR1 kills a hyprlock that has no handler for it yet (bit 0x200 of SigCgt)
+takes_usr1() {
+  local pid mask
+  pid=$(pgrep -nx hyprlock) && mask=$(awk '/^SigCgt/ {print $2}' "/proc/$pid/status") && (( 16#$mask & 0x200 ))
+}
+
+unlock() {
+  local attempt i
+  session_locked || { say "session is not locked"; return 0; }
+  for attempt in 1 2; do
+    if [ "$attempt" = 2 ] || ! pgrep -x hyprlock >/dev/null; then
+      hyprctl reload >/dev/null
+      relock || continue
+    fi
+    for i in $(seq 1 10); do
+      takes_usr1 && pkill -USR1 -x hyprlock
+      sleep 0.5
+      session_locked || { say "unlocked"; return 0; }
+    done
+  done
+  say "still locked"; return 1
+}
+
+# one recovery at a time: rapid Super+Z presses must not spawn several waybars or lock screens
 exec 9>"$XDG_RUNTIME_DIR/hypr-recover.lock"
 flock -n 9 || { say "recovery already running"; exit 0; }
+
+case ${1:-} in
+  lock)   hyprctl reload >/dev/null; relock; exit ;;
+  unlock) unlock; exit ;;
+esac
 
 hyprctl reload >/dev/null
 hyprctl dispatch submap reset >/dev/null
@@ -27,6 +66,8 @@ if lid_closed && [ "$(mon_count)" -gt 1 ]; then
   hyprctl keyword monitor "eDP-2, disable" >/dev/null && say "lid closed: eDP-2 disabled"
 fi
 hyprctl dispatch dpms on >/dev/null
+# hyprlock died while locked (resume and lid open end up here): bring the password prompt back
+if session_locked && ! pgrep -x hyprlock >/dev/null; then relock; fi
 hyprctl dispatch forcerendererreload >/dev/null
 
 # wait until the compositor reports at least one monitor, so waybar does not start on an empty layout

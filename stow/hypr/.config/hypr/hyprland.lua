@@ -162,6 +162,7 @@ bind(mod .. " + Y",                hl.dsp.layout("togglesplit"))
 bind(mod .. " + P",                hl.dsp.window.pseudo())
 bind(mod .. " + N",                hl.dsp.window.cycle_next())             -- LGUI + N next window
 bind(mod .. " + BACKSPACE",        run("hyprlock"))                        -- LGUI + Backspace (left thumb): lock
+bind(mod .. " + CTRL + BACKSPACE", run("~/.local/bin/hypr-recover lock"), { locked = true })  -- restart a crashed hyprlock
 bind(mod .. " + CTRL + SHIFT + X", hl.dsp.exit())                          -- quit Hyprland (deliberately awkward)
 bind(mod .. " + Z",                run("~/.local/bin/hypr-reload"))        -- full in-place recovery
 
