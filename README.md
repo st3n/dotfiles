@@ -159,6 +159,11 @@ The panel is disabled on every config reload while the lid is closed and an exte
 (an `exec =` line in `hyprland.conf`) and before suspend when another monitor is attached (`hypridle.conf`);
 `hypr-lid-hotplug` turns it back on if the last external monitor goes away; VS Code always opens on workspace 5 (Super + T). Workspaces 1-5 are persistent Hyprland workspace rules (not waybar `persistent-workspaces`, which drew 5 dots per monitor).
 
+**Black DisplayPort screen after suspend.** If the monitor stays black even though DPMS reports it is on,
+run `touch ~/.config/hypr-cycle-dpms` on that machine only. On system resume, `hypr-recover resume` waits
+2 seconds, turns the displays off for 4 seconds, then turns them on and runs the usual quiet recovery.
+Remove the file to restore the normal wake sequence. Waking an idle screen does not trigger this cycle.
+
 **Rescue flow when the GUI is glitched or frozen**
 
 1. Try in place first: `Super + Shift + X` kills a frozen window; `hypr-recover` fixes stale frames / a dead bar.
@@ -190,6 +195,50 @@ hotplug (systemd unit + udev rule). Install once with `sudo system/tty-fb/instal
 resumed, unclean shutdown) and which programs crashed during it (from `/var/crash`) to
 `/var/log/boot-crash-report.log`, and notifies the desktop if there is anything to report. Install
 with `sudo system/boot-crash-report/install.sh`, undo with `--remove`. Run `boot-crash-report -3` to inspect an older boot.
+
+## Hyprland-style Windows 11 (`windows/`)
+
+The same Super-key workflow on Windows:
+
+- [komorebi](https://github.com/LGUG2Z/komorebi) handles BSP tiling, borders, animations, the wallpaper and the bar.
+- masir gives focus-follows-mouse.
+- `hyprland.ahk` (AutoHotkey v2) holds every bind from `hyprland.conf`.
+- WezTerm stands in for kitty, which has no Windows build.
+- The `fzf-*` popups are ported to PowerShell (`windows/fzf/`). They open in a floating WezTerm with class `fzf-popup`.
+
+Everything uses Catppuccin Mocha. Install or update from an elevated PowerShell (works over SSH too, the desktop part
+is handed to the logged-in session):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\install.ps1
+```
+
+`install.ps1` does the following:
+
+- Installs komorebi, masir, AutoHotkey, the JetBrainsMono Nerd Font, WezTerm, PowerShell 7, fzf, fd, bat, yazi and WSL through winget, plus the Ubuntu distro.
+- Copies the configs:
+  - `%USERPROFILE%\.config\komorebi`
+  - `%USERPROFILE%\.config\wezterm`
+  - `%USERPROFILE%\.config\hypr-windows`
+- Changes these Windows settings:
+  - Frees Win+L with `DisableLockWorkstation`. Win+Backspace locks through the elevated `\HyprWin\Lock` task.
+  - Auto-hides the taskbar.
+  - Disables PowerToys FancyZones.
+- Adds both programs to autostart.
+
+The bindings are the same as in the Hyprland section; Win+/ shows them all. Differences from Linux:
+
+- Win+V uses Windows' own clipboard history.
+- Win+Y flips the layout and Win+P promotes the window to the main area.
+- Win+right-drag on a tiled window resizes it in komorebi steps when you release the button.
+- The binds don't fire while an elevated (admin) window has focus.
+
+Win+Z restarts komorebi and the bar, like Super+Z restarts waybar on Linux. The bar also comes back by itself within
+5 s if it ever exits.
+
+For daily development, WezTerm opens WSL Ubuntu by default (`install.ps1` installs WSL; reboot once, then run
+`wsl -d Ubuntu` to create your Linux user). Ctrl+Shift+L picks Ubuntu or PowerShell for a new tab; the fzf popups and
+yazi always run on the Windows side.
 
 ## Charybdis Mini keyboard
 

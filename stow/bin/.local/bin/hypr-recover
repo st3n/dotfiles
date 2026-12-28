@@ -2,6 +2,7 @@
 # Recover the CURRENT session in place (bound to Super+Z, also the lid-open and resume hook).
 #   hypr-recover            full recovery (default)
 #   hypr-recover quiet      same, no notification
+#   hypr-recover resume     wake displays after system sleep, then recover quietly
 #   hypr-recover lock       restart a crashed/hung lock screen; the password is still required
 #   hypr-recover unlock     (from a TTY) unlock without the password, also if hyprlock crashed or hung
 # Steps: reload config -> reset stuck submap -> lid/panel fix -> restart a crashed lock screen -> repaint
@@ -56,6 +57,26 @@ flock -n 9 || { say "recovery already running"; exit 0; }
 case ${1:-} in
   lock)   hyprctl reload >/dev/null; relock; exit ;;
   unlock) unlock; exit ;;
+  resume)
+    if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/hypr-cycle-dpms" ]; then
+      # NVIDIA can report DPMS on while the DisplayPort monitor stays black.
+      sleep 2
+      trap 'timeout 6 "$here/hypr-dpms" on' EXIT
+      if timeout 6 "$here/hypr-dpms" off; then
+        sleep 4
+      else
+        logger -t hypr-recover "resume: DPMS off failed; forcing on"
+      fi
+      if timeout 6 "$here/hypr-dpms" on; then
+        trap - EXIT
+      else
+        logger -t hypr-recover "resume: DPMS on failed; retrying during recovery"
+      fi
+    else
+      "$here/hypr-dpms" on || exit 1
+      sleep 2
+    fi
+    set -- quiet ;;
 esac
 
 hyprctl reload >/dev/null
