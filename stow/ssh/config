@@ -1,4 +1,10 @@
- # Work GitHub (default)
+# Work GitHub (default)
+  Host 192.168.1.100
+    HostName 192.168.1.100
+    User ihor-hala
+    IdentityFile ~/.ssh/ed25519-personal
+    IdentitiesOnly yes
+
 Host github.com
     HostName github.com
     User git
