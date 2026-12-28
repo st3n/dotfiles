@@ -1,7 +1,64 @@
 [
   // Valid VS Code key syntax uses "+" (ctrl+h), never "-" (ctrl-h): invalid entries are silently ignored.
-  // Vim leader mappings (space ...) live in settings.json (vim.leader / vim.normalModeKeyBindingsNonRecursive),
-  // because vscodevim handles those; keybindings here only cover things vscodevim does not.
+
+  // Keep Space chords together: VS Code consumes the prefix before VSCodeVim sees it.
+  { "key": "space space", "command": "workbench.action.quickOpen",               "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "space ,",     "command": "workbench.action.showAllEditors",          "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "space e",     "command": "workbench.action.toggleSidebarVisibility", "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "space c a",   "command": "editor.action.codeAction",                "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "space c r",   "command": "editor.action.rename",                    "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "space c s",   "command": "workbench.action.gotoSymbol",             "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "space b d",   "command": "workbench.action.closeActiveEditor",      "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "space g d",   "command": "editor.action.revealDefinition",          "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "space g r",   "command": "editor.action.goToReferences",            "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "space g i",   "command": "editor.action.goToImplementation",       "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "space g g",   "command": "workbench.view.scm",                      "when": "editorTextFocus && vim.mode == 'Normal'" },
+  {
+    "key": "space s w",
+    "command": "workbench.action.findInFiles",
+    "when": "editorTextFocus && vim.mode == 'Normal'",
+    "args": {
+      "matchWholeWord": true,
+      "isRegex": false,
+      "isCaseSensitive": true,
+      "filesToInclude": "",
+      "filesToExclude": "",
+      "onlyOpenEditors": false,
+      "useExcludeSettingsAndIgnoreFiles": true,
+      "triggerSearch": true
+    }
+  },
+  {
+    "key": "space s g",
+    "command": "workbench.action.findInFiles",
+    "when": "editorTextFocus && vim.mode == 'Normal'",
+    "args": {
+      "matchWholeWord": false,
+      "isRegex": false,
+      "isCaseSensitive": true,
+      "filesToInclude": "",
+      "filesToExclude": "",
+      "onlyOpenEditors": false,
+      "useExcludeSettingsAndIgnoreFiles": true,
+      "triggerSearch": true
+    }
+  },
+  {
+    "key": "space s g",
+    "command": "workbench.action.findInFiles",
+    "when": "editorTextFocus && editorHasSelection && (vim.mode == 'Visual' || vim.mode == 'VisualLine' || vim.mode == 'VisualBlock')",
+    "args": {
+      "query": "${selectedText}",
+      "matchWholeWord": false,
+      "isRegex": false,
+      "isCaseSensitive": true,
+      "filesToInclude": "",
+      "filesToExclude": "",
+      "onlyOpenEditors": false,
+      "useExcludeSettingsAndIgnoreFiles": true,
+      "triggerSearch": true
+    }
+  },
 
   // Navigate between editor groups / sidebar / panel (works in every vim mode)
   { "key": "ctrl+h", "command": "workbench.action.navigateLeft",  "when": "!terminalFocus" },

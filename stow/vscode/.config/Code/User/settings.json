@@ -57,6 +57,7 @@
   "scm.diffDecorationsGutterWidth": 2,
   "debug.onTaskErrors": "debugAnyway",
   "diffEditor.ignoreTrimWhitespace": false,
+  "search.seedWithNearestWord": true,
   "search.exclude": {
     "**/build": true,
     "**/.git": true,
@@ -302,19 +303,7 @@
   "vim.useSystemClipboard": true,
   "vim.handleKeys": { "<C-h>": false, "<C-j>": false, "<C-k>": false, "<C-l>": false, "<C-n>": false },
   "vim.normalModeKeyBindingsNonRecursive": [
-    { "before": ["<leader>", "<space>"], "commands": ["workbench.action.quickOpen"] },
-    { "before": ["<leader>", ","],       "commands": ["workbench.action.showAllEditors"] },
-    { "before": ["<leader>", "e"],       "commands": ["workbench.action.toggleSidebarVisibility"] },
-    { "before": ["<leader>", "c", "a"],  "commands": ["editor.action.codeAction"] },
-    { "before": ["<leader>", "c", "r"],  "commands": ["editor.action.rename"] },
-    { "before": ["<leader>", "c", "s"],  "commands": ["workbench.action.gotoSymbol"] },
-    { "before": ["<leader>", "b", "d"],  "commands": ["workbench.action.closeActiveEditor"] },
-    { "before": ["<leader>", "g", "d"],  "commands": ["editor.action.revealDefinition"] },
-    { "before": ["<leader>", "g", "r"],  "commands": ["editor.action.goToReferences"] },
-    { "before": ["<leader>", "g", "i"],  "commands": ["editor.action.goToImplementation"] },
-    { "before": ["<leader>", "s", "g"],  "commands": ["workbench.action.findInFiles"] },
-    { "before": ["<leader>", "g", "g"],  "commands": ["workbench.view.scm"] },
-    { "before": ["K"],                   "commands": ["editor.action.showHover"] }
+    { "before": ["K"], "commands": ["editor.action.showHover"] }
   ],
   "[cpp]": {
     "editor.defaultFormatter": "xaver.clang-format"
